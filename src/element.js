@@ -22,6 +22,9 @@ import { adapterFrom } from './storage.js';
 import { buildRoot, renderData, renderTrack, updateNow } from './ui/render.js';
 import { openEditor, closeDialog } from './ui/dialog.js';
 import * as commands from './ui/commands.js';
+// Named imports: the minified build mangles _-prefixed properties (--mangle-props), so
+// `commands._edit` would become `commands.G`, which the module does not export.
+import { _commit, _live, _withDay, _refuse, _edit, _carryOf, _retime } from './ui/commands.js';
 
 const Base = typeof HTMLElement !== 'undefined' ? HTMLElement : class {};
 const NO_PROP = new Set(['add', 'remove', 'randomize', 'value', 'day']); // clash with DOM methods / special accessors
@@ -424,24 +427,24 @@ export class DayRhythmElement extends Base {
     return e;
   }
 
-  _commit(...args) { return commands._commit(this, ...args); }
+  _commit(...args) { return _commit(this, ...args); }
 
   /** Update the draft and fire a coalesced `input` (no re-render; caller updates the DOM). */
-  _live(...args) { return commands._live(this, ...args); }
+  _live(...args) { return _live(this, ...args); }
 
-  _withDay(...args) { return commands._withDay(this, ...args); }
+  _withDay(...args) { return _withDay(this, ...args); }
 
-  _refuse(...args) { return commands._refuse(this, ...args); }
+  _refuse(...args) { return _refuse(this, ...args); }
 
   /**
    * Runs fn(slotsCopy) -> new slots | {slots,...} | {error} | null on the day, then commits.
    * Editing a day linked to a saved day detaches it (copy-on-write).
    */
-  _edit(...args) { return commands._edit(this, ...args); }
+  _edit(...args) { return _edit(this, ...args); }
 
   addSlot(...args) { return commands.addSlot(this, ...args); }
 
-  _carryOf(...args) { return commands._carryOf(this, ...args); }
+  _carryOf(...args) { return _carryOf(this, ...args); }
 
   removeSlot(...args) { return commands.removeSlot(this, ...args); }
 
@@ -450,7 +453,7 @@ export class DayRhythmElement extends Base {
   moveSlot(...args) { return commands.moveSlot(this, ...args); }
 
   /** Editor time field: may reorder slots. Returns null | error reason. */
-  _retime(...args) { return commands._retime(this, ...args); }
+  _retime(...args) { return _retime(this, ...args); }
 
   randomize(...args) { return commands.randomize(this, ...args); }
 
