@@ -46,8 +46,7 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 .dr-slot-tint{opacity:var(--x-tint-opacity)}
 .dr-slot[data-active]{border-color:var(--x-accent);box-shadow:inset 0 0 0 1px var(--x-accent)}
 .dr-slot[data-invalid]{border-color:var(--x-danger);border-style:dashed}
-.dr-slot-tail,.dr-slot-carry{opacity:var(--dr-carry-opacity,.55)}
-.dr-slot-tail{cursor:default}
+.dr-slot-carry{opacity:var(--dr-carry-opacity,.55)}
 .dr-slot-carry{cursor:pointer;background:var(--x-surface-soft);border-style:dashed;color:inherit;font:inherit;text-align:center}
 .dr-slot-content{gap:.3rem;padding:.2rem}
 .dr-slot-time{font-variant-numeric:tabular-nums;font-size:.75em;font-weight:500;color:var(--x-muted);white-space:nowrap}
@@ -77,7 +76,7 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 @keyframes dr-in{from{opacity:0;transform:scale(.97)}}
 .dr-dialog-header{padding:1.1rem 1.3rem .4rem;justify-content:space-between}
 .dr-dialog-title{margin:0;font-size:1.1em;font-weight:650}
-.dr-dialog-body{display:grid;gap:.9rem;padding:.6rem 1.3rem 1rem}
+.dr-dialog-body{display:flex;flex-direction:column;gap:.9rem;padding:.6rem 1.3rem 1rem}
 .dr-dialog-actions{padding:.8rem 1.3rem 1.2rem}
 .dr-label{display:grid;gap:.25rem;font-size:.85em;font-weight:550;color:var(--x-muted)}
 .dr-model-option{padding:.6rem .4rem;border:1px solid var(--x-border);border-radius:var(--x-radius-card);background:var(--x-surface);font-size:.75em}

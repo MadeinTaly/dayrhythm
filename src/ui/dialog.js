@@ -90,6 +90,8 @@ export function openEditor(el, id) {
   // -- time + name
   if (mode === 'full') {
     const s0 = cur();
+    const row = el._mk('div', 'dialog-row');
+    body.append(row);
     if (cfg.timeEdit) {
       const lab = el._mk('label', 'label', { text: t('slotTime') });
       const inp = el._mk('input', 'input', { generic: ['input'], attrs: { type: 'time', step: '60', required: '' } });
@@ -101,7 +103,7 @@ export function openEditor(el, id) {
         h.textContent = slotName();
       };
       lab.append(inp);
-      body.append(lab);
+      row.append(lab);
     }
     if (cfg.rename) {
       const lab = el._mk('label', 'label', { text: t('slotName') });
@@ -111,14 +113,15 @@ export function openEditor(el, id) {
       inp.oninput = () => sess.input({ label: inp.value });
       inp.onchange = () => { sess.commit({ label: inp.value.trim() }); h.textContent = slotName(); };
       lab.append(inp);
-      body.append(lab);
+      row.append(lab);
     }
+    if (!row.childElementCount) row.remove();
   }
 
   // -- model grid
   const grid = el._mk('div', 'model-grid', { attrs: { role: 'radiogroup', 'aria-label': t('pickModel', { name: slotName() }) } });
   const fieldsBox = el._mk('div', 'fields');
-  fieldsBox.style.cssText = 'display:grid;gap:.8rem';
+  fieldsBox.style.cssText = 'display:grid;gap:.35rem';
   const renderFields = () => {
     fieldsBox.replaceChildren();
     const s = cur();
@@ -173,9 +176,10 @@ export function openEditor(el, id) {
       if (n) { n.focus(); n.click(); }
     };
   };
-  if (!isLocked(cur(), 'model')) { renderGrid(); body.append(grid); }
+  // Settings of the current model sit right under name/time; the model grid scrolls on its own below them.
   renderFields();
   body.append(fieldsBox, err);
+  if (!isLocked(cur(), 'model')) { renderGrid(); body.append(grid); }
 
   // -- extra region + actions
   if (mode === 'full') {

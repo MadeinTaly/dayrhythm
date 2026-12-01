@@ -74,6 +74,6 @@ export function buildField(el, field, slotId, sess) {
   show(v0);
   input.oninput = () => { if (input.value === '') return; show(set(input.value, false)); };
   input.onchange = () => { const v = set(input.value, true); input.value = v; show(v); };
-  wrap.append(head, input);
+  if (t === 'range') { wrap.dataset.row = ''; wrap.append(lab, input, out); } else wrap.append(head, input);
   return wrap;
 }

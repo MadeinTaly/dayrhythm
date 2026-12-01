@@ -90,11 +90,17 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-dialog-body{overflow:auto;min-height:0}
 .dr-dialog-header,.dr-dialog-actions{display:flex;align-items:center;gap:var(--x-gap);flex-wrap:wrap}
 .dr-dialog-actions{justify-content:flex-end}
-.dr-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:var(--x-gap)}
+.dr-dialog-body>*{flex-shrink:0}
+.dr-dialog-row{display:flex;gap:var(--x-gap);flex-wrap:wrap}
+.dr-dialog-row>*{flex:1 1 8rem;min-width:0}
+.dr-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:var(--x-gap);align-content:start;flex:1 1 auto;min-height:5.6rem;overflow:auto;padding:3px}
 .dr-model-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:5rem;min-width:0;text-align:center;cursor:pointer}
 .dr-field{display:grid;gap:.25rem}
 .dr-field-head{display:flex;justify-content:space-between;gap:1rem}
 .dr-field-input[type=range]{width:100%}
+.dr-field[data-row]{grid-template-columns:minmax(4.5rem,auto) 1fr 2.8rem;align-items:center;gap:.7rem}
+.dr-field[data-row] .dr-field-input{height:2.5rem;margin:0}
+.dr-field[data-row] .dr-field-value{text-align:end}
 .dr-copy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:var(--x-gap)}
 .dr-region:empty{display:none}
 .dr-credits{display:flex;flex-wrap:wrap;gap:.3rem 1rem;justify-content:flex-end}

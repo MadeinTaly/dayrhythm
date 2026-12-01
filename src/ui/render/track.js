@@ -80,7 +80,11 @@ function cardFor(el, p, info) {
   const tint = el._mk('span', 'slot-tint');
   tint.style.background = preview;
   card.append(tint);
-  if (p.kind === 'tail') { card.setAttribute('aria-hidden', 'true'); return card; }
+  if (p.kind === 'tail') {
+    card.setAttribute('aria-hidden', 'true');
+    // Daily cycle: the piece before the first slot IS the last slot continuing past midnight; show it as such.
+    if (p.dur <= 0) return card;
+  }
   const content = el._mk('div', 'slot-content');
   if (p.kind === 'carry') {
     const dn = el.dayName(carry.day);
@@ -96,8 +100,8 @@ function cardFor(el, p, info) {
   const ctx = slotCtx(el, slot, r, index, count, day, { invalid: invalid || !model, preview });
   const mname = el.label(model, slot.model);
   const summary = modelSummary(model, slot.values, slot, el.t);
-  card.setAttribute('role', 'listitem');
-  card.setAttribute('aria-label', el.t('slotAria', { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
+  if (p.kind !== 'tail') card.setAttribute('role', 'listitem');
+  if (p.kind !== 'tail') card.setAttribute('aria-label', el.t('slotAria', { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
   if (active) card.setAttribute('aria-current', 'true');
   if (!applyRendered(content, el._renderer('slotContent', ctx))) {
     const time = el._mk('span', 'slot-time', { text: el.fmt(r.start), attrs: { 'data-dr': 'time' } });
@@ -112,6 +116,7 @@ function cardFor(el, p, info) {
     content.append(time, label, mb);
   }
   card.append(content);
+  if (p.kind === 'tail') { for (const f of content.querySelectorAll('button')) f.tabIndex = -1; return card; }
   if (el.cfg.readonly) card.tabIndex = 0;
   return card;
 }

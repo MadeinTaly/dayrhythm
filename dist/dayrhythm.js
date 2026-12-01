@@ -1155,11 +1155,17 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-dialog-body{overflow:auto;min-height:0}
 .dr-dialog-header,.dr-dialog-actions{display:flex;align-items:center;gap:var(--x-gap);flex-wrap:wrap}
 .dr-dialog-actions{justify-content:flex-end}
-.dr-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:var(--x-gap)}
+.dr-dialog-body>*{flex-shrink:0}
+.dr-dialog-row{display:flex;gap:var(--x-gap);flex-wrap:wrap}
+.dr-dialog-row>*{flex:1 1 8rem;min-width:0}
+.dr-model-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:var(--x-gap);align-content:start;flex:1 1 auto;min-height:5.6rem;overflow:auto;padding:3px}
 .dr-model-option{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:5rem;min-width:0;text-align:center;cursor:pointer}
 .dr-field{display:grid;gap:.25rem}
 .dr-field-head{display:flex;justify-content:space-between;gap:1rem}
 .dr-field-input[type=range]{width:100%}
+.dr-field[data-row]{grid-template-columns:minmax(4.5rem,auto) 1fr 2.8rem;align-items:center;gap:.7rem}
+.dr-field[data-row] .dr-field-input{height:2.5rem;margin:0}
+.dr-field[data-row] .dr-field-value{text-align:end}
 .dr-copy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:var(--x-gap)}
 .dr-region:empty{display:none}
 .dr-credits{display:flex;flex-wrap:wrap;gap:.3rem 1rem;justify-content:flex-end}
@@ -1217,8 +1223,7 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 .dr-slot-tint{opacity:var(--x-tint-opacity)}
 .dr-slot[data-active]{border-color:var(--x-accent);box-shadow:inset 0 0 0 1px var(--x-accent)}
 .dr-slot[data-invalid]{border-color:var(--x-danger);border-style:dashed}
-.dr-slot-tail,.dr-slot-carry{opacity:var(--dr-carry-opacity,.55)}
-.dr-slot-tail{cursor:default}
+.dr-slot-carry{opacity:var(--dr-carry-opacity,.55)}
 .dr-slot-carry{cursor:pointer;background:var(--x-surface-soft);border-style:dashed;color:inherit;font:inherit;text-align:center}
 .dr-slot-content{gap:.3rem;padding:.2rem}
 .dr-slot-time{font-variant-numeric:tabular-nums;font-size:.75em;font-weight:500;color:var(--x-muted);white-space:nowrap}
@@ -1248,7 +1253,7 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 @keyframes dr-in{from{opacity:0;transform:scale(.97)}}
 .dr-dialog-header{padding:1.1rem 1.3rem .4rem;justify-content:space-between}
 .dr-dialog-title{margin:0;font-size:1.1em;font-weight:650}
-.dr-dialog-body{display:grid;gap:.9rem;padding:.6rem 1.3rem 1rem}
+.dr-dialog-body{display:flex;flex-direction:column;gap:.9rem;padding:.6rem 1.3rem 1rem}
 .dr-dialog-actions{padding:.8rem 1.3rem 1.2rem}
 .dr-label{display:grid;gap:.25rem;font-size:.85em;font-weight:550;color:var(--x-muted)}
 .dr-model-option{padding:.6rem .4rem;border:1px solid var(--x-border);border-radius:var(--x-radius-card);background:var(--x-surface);font-size:.75em}
@@ -2002,7 +2007,10 @@ function buildField(el, field, slotId, sess) {
     input.value = v;
     show2(v);
   };
-  wrap.append(head, input);
+  if (t === "range") {
+    wrap.dataset.row = "";
+    wrap.append(lab, input, out);
+  } else wrap.append(head, input);
   return wrap;
 }
 
@@ -2110,6 +2118,8 @@ function openEditor(el, id) {
   };
   if (mode === "full") {
     const s0 = cur();
+    const row = el._mk("div", "dialog-row");
+    body.append(row);
     if (cfg.timeEdit) {
       const lab = el._mk("label", "label", { text: t("slotTime") });
       const inp = el._mk("input", "input", { generic: ["input"], attrs: { type: "time", step: "60", required: "" } });
@@ -2128,7 +2138,7 @@ function openEditor(el, id) {
         h.textContent = slotName();
       };
       lab.append(inp);
-      body.append(lab);
+      row.append(lab);
     }
     if (cfg.rename) {
       const lab = el._mk("label", "label", { text: t("slotName") });
@@ -2141,12 +2151,13 @@ function openEditor(el, id) {
         h.textContent = slotName();
       };
       lab.append(inp);
-      body.append(lab);
+      row.append(lab);
     }
+    if (!row.childElementCount) row.remove();
   }
   const grid = el._mk("div", "model-grid", { attrs: { role: "radiogroup", "aria-label": t("pickModel", { name: slotName() }) } });
   const fieldsBox = el._mk("div", "fields");
-  fieldsBox.style.cssText = "display:grid;gap:.8rem";
+  fieldsBox.style.cssText = "display:grid;gap:.35rem";
   const renderFields = () => {
     fieldsBox.replaceChildren();
     const s = cur();
@@ -2207,12 +2218,12 @@ function openEditor(el, id) {
       }
     };
   };
+  renderFields();
+  body.append(fieldsBox, err);
   if (!isLocked(cur(), "model")) {
     renderGrid();
     body.append(grid);
   }
-  renderFields();
-  body.append(fieldsBox, err);
   if (mode === "full") {
     const extra = el._renderMode === "light" ? el._mk("div", "region", { class: "dr-region" }) : el._mk("slot", "editor-extra");
     if (el._renderMode === "light") for (const n of el._slotted["editor-extra"] || []) extra.append(n);
@@ -2891,7 +2902,7 @@ function cardFor(el, p, info) {
   card.append(tint);
   if (p.kind === "tail") {
     card.setAttribute("aria-hidden", "true");
-    return card;
+    if (p.dur <= 0) return card;
   }
   const content = el._mk("div", "slot-content");
   if (p.kind === "carry") {
@@ -2908,8 +2919,8 @@ function cardFor(el, p, info) {
   const ctx = slotCtx(el, slot, r, index, count, day, { invalid: invalid || !model, preview });
   const mname = el.label(model, slot.model);
   const summary = modelSummary(model, slot.values, slot, el.t);
-  card.setAttribute("role", "listitem");
-  card.setAttribute("aria-label", el.t("slotAria", { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
+  if (p.kind !== "tail") card.setAttribute("role", "listitem");
+  if (p.kind !== "tail") card.setAttribute("aria-label", el.t("slotAria", { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
   if (active) card.setAttribute("aria-current", "true");
   if (!applyRendered(content, el._renderer("slotContent", ctx))) {
     const time = el._mk("span", "slot-time", { text: el.fmt(r.start), attrs: { "data-dr": "time" } });
@@ -2924,6 +2935,10 @@ function cardFor(el, p, info) {
     content.append(time, label, mb);
   }
   card.append(content);
+  if (p.kind === "tail") {
+    for (const f of content.querySelectorAll("button")) f.tabIndex = -1;
+    return card;
+  }
   if (el.cfg.readonly) card.tabIndex = 0;
   return card;
 }

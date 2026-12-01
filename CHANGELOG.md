@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Daily `origin="midnight"`: the piece before the first slot (the last slot continuing past midnight) now shows that slot's card at full colour, instead of a faded empty box.
+- Slot editor: the current model's fields come right under name and time, always visible; the model grid below scrolls on its own. Range fields are one compact row (name, slider, value) with a 40px touch target.
+
 ## 0.8.1
 
 - `withLineIcons(pack, { names: true })` puts icon names instead of SVG markup in the pack (for pages that registered the icon set; keeps the JSON short).

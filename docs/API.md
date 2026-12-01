@@ -286,7 +286,7 @@ Types in `config` and as attributes (where it makes sense). **Toggle convention*
 ### 4.3 Origin, seam and dragging
 
 - **Daily, `origin="first"`** (as in xaqua): the axis starts at the earliest slot; the wrapping slot is the last card. The edge at the axis start is the **seam** between the last and first slot and **is draggable** (part `handle handle-seam`, `seam-drag` toggle). Dragging moves the first slot's start (`moveBoundary`, clamped by the same rules as any edge). While dragging, the axis is **frozen** at its old origin and the wrap slot is drawn in two segments (tail at the head, `slot-tail`), so nothing jumps under the pointer; on release the axis re-anchors at the new first slot (one un-animated relayout). Crossing midnight (which changes slot order) is done via the editor time field.
-- **Daily, `origin="midnight"`**: axis 00:00-24:00; a slot wrapping over midnight is two segments sharing one slot id (tail is `aria-hidden`, `slot-tail`). The edge between the tail and the first real slot is the seam handle.
+- **Daily, `origin="midnight"`**: axis 00:00-24:00; a slot wrapping over midnight is two segments sharing one slot id: the tail (`slot-tail`, `aria-hidden`, not focusable) shows the same card content, so the hours after midnight read as that slot continuing, never as an empty gap. The edge between the tail and the first real slot is the seam handle.
 - **Weekly**: always `midnight` axis; the head segment is the carry segment (`slot-carry`); there is **no seam** (the day boundary is fixed at 00:00), the first slot's start is an ordinary handle bounded below by 00:00.
 
 ### 4.4 JSON equivalents of function options
