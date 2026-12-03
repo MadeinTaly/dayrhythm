@@ -1,7 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.8.2
 
+- Fix: the track is now exactly the 24 h axis. Card size is strictly proportional to duration (no minimum card size, no padding or border floor, zero-length pieces take no space), drag handles take no room in the flow, and the now line is placed on the track at the clock fraction of the axis (it used to sit inside its card, so it drifted from the clock position whenever slots were added, removed or moved). Narrow cards clip their content; the full slot text is the card's tooltip. `--dr-card-min` is gone; card padding moved to `slot-content`.
+- New: `--dr-slot-ink` on every slot card, `#111` or `#fff` by the luminance of the slot colour, for solid coloured cards (README, Theming).
 - Daily `origin="midnight"`: the piece before the first slot (the last slot continuing past midnight) now shows that slot's card at full colour, instead of a faded empty box.
 - Slot editor: the current model's fields come right under name and time, always visible; the model grid below scrolls on its own. Range fields are one compact row (name, slider, value) with a 40px touch target.
 

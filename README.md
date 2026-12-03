@@ -71,6 +71,7 @@ Themes: `organic` (default), `neutral`, `flat`, `none` (headless). Customise wit
 - CSS variables, e.g. `day-rhythm { --dr-accent: #7c3aed; --dr-radius-card: 4px; }` (dark mode: define them under your own selector, or set `color-scheme`).
 - `::part(slot-active)` and friends in shadow mode.
 - `classes` per part, and `render="light"` so page utility classes (Tailwind) reach the parts.
+- Per-slot colour: a model's `preview` function `(values, model, slot) => css colour` is re-evaluated on every render and lands on each card as `--dr-slot-color`, with `--dr-slot-ink` (`#111` or `#fff`, whichever reads on it; set only for hex, `rgb()` and `hsl()` colours). For solid cards: `day-rhythm { --dr-tint-opacity: 1; }` and `::part(slot) { color: var(--dr-slot-ink); }` (in light mode, a `.dr-slot` rule).
 
 ### JSON themes
 

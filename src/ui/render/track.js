@@ -4,8 +4,8 @@ import { slotRanges, boundaryBounds, isLocked, clone } from '../../core/slots.js
 import { validateDay } from '../../core/validate.js';
 import { isWeek, carrySlotFor, activeSlotAtWeek } from '../../core/week.js';
 import { activeSlotAtDay } from '../../core/active.js';
-import { buildLayout, pieceAt } from '../layout.js';
-import { modelPreview, modelSummary } from '../model.js';
+import { buildLayout, axisFraction } from '../layout.js';
+import { modelPreview, modelSummary, readableInk } from '../model.js';
 import { nowOf } from '../clock.js';
 import { applyRendered, fillIcon, camel, classList } from '../dom.js';
 import { openEditor } from '../dialog.js';
@@ -75,6 +75,8 @@ function cardFor(el, p, info) {
   if (model && model.off) card.dataset.off = '';
   card.style.flex = `${p.dur} 1 0`;
   card.style.setProperty('--dr-slot-color', preview);
+  const ink = readableInk(preview);
+  if (ink) card.style.setProperty('--dr-slot-ink', ink);
   if (p.dur <= 0) card.dataset.zero = '';
 
   const tint = el._mk('span', 'slot-tint');
@@ -101,7 +103,11 @@ function cardFor(el, p, info) {
   const mname = el.label(model, slot.model);
   const summary = modelSummary(model, slot.values, slot, el.t);
   if (p.kind !== 'tail') card.setAttribute('role', 'listitem');
-  if (p.kind !== 'tail') card.setAttribute('aria-label', el.t('slotAria', { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
+  if (p.kind !== 'tail') {
+    const label = el.t('slotAria', { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname });
+    card.setAttribute('aria-label', label);
+    card.title = label;
+  }
   if (active) card.setAttribute('aria-current', 'true');
   if (!applyRendered(content, el._renderer('slotContent', ctx))) {
     const time = el._mk('span', 'slot-time', { text: el.fmt(r.start), attrs: { 'data-dr': 'time' } });
@@ -149,7 +155,6 @@ function fillTrack(el, track, slots, layout, { weekly, day, carry, orient }) {
   const pieceEls = new Map();
   track.replaceChildren();
   track.dataset.orient = orient;
-  track.style.setProperty('--n', layout.pieces.length);
   const frag = document.createDocumentFragment();
   const canDrag = !cfg.readonly && !el._badWeek;
   layout.pieces.forEach((p) => {
@@ -267,7 +272,7 @@ function renderRows(el) {
     track.dataset.rowDay = d;
     const layout = buildLayout(slots, { cyclic: false, carry: c && c.slot });
     const pieceEls = fillTrack(el, track, slots, layout, { weekly: true, day: d, carry: c, orient: 'horizontal' });
-    el._rows.set(d, { layout, pieceEls, segEls: null });
+    el._rows.set(d, { layout, pieceEls, segEls: null, track });
     if (selected) { el._layout = layout; el._pieceEls = pieceEls; }
     row.append(lab, track);
     box.append(row);
@@ -303,20 +308,20 @@ export function updateNow(el, force) {
   if (el._segEls) for (const seg of el._segEls.values()) setState(el, seg, 'spectrum-segment-active', seg.dataset.slotId === el._active, 'active');
   if ($.nowLine) { $.nowLine.remove(); $.nowLine = null; }
   if (!cfg.nowLine || !el._layout || el._frozen) return;
-  let layout = el._layout, pieceEls = el._pieceEls;
+  let layout = el._layout, track = $.track;
   if (el._rows) {
     const r = el._rows.get(n.day);
     if (!r) return;
-    ({ layout, pieceEls } = r);
+    layout = r.layout;
+    track = r.track;
   } else if (el.weekMode && el._sel !== n.day) return;
-  const at = pieceAt(layout, n.minutes);
-  const card = at && pieceEls && pieceEls.get(at.piece.key);
-  if (!card) return;
+  const frac = axisFraction(layout, n.minutes);
+  if (frac === null) return;
   const line = el._mk('div', 'now-line', { attrs: { role: 'img', 'aria-label': el.t('nowAria', { time: el.fmt(n.minutes) }) } });
-  const pct = `${(at.frac * 100).toFixed(3)}%`;
+  const pct = `${(frac * 100).toFixed(3)}%`;
   if (el._rows || el.resolvedOrientation === 'horizontal') line.style.left = pct; else line.style.top = pct;
-  if (at.frac > 0.5) line.dataset.flip = '';
+  if (frac > 0.5) line.dataset.flip = '';
   line.append(el._mk('span', 'now-dot'), el._mk('span', 'now-badge', { text: el.t('nowLabel') }));
-  card.append(line);
+  track.append(line);
   $.nowLine = line;
 }

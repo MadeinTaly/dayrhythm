@@ -1,4 +1,4 @@
-/*! dayrhythm v0.8.1 | MIT | https://github.com/MadeinTaly/dayrhythm */
+/*! dayrhythm v0.8.2 | MIT | https://github.com/MadeinTaly/dayrhythm */
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/version.js
-var VERSION = "0.8.1";
+var VERSION = "0.8.2";
 
 // src/core/time.js
 var WEEKDAYS = Object.freeze(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
@@ -891,6 +891,25 @@ function modelPreview(model, index, values, slot) {
   }
   return model.off ? "transparent" : hue(index);
 }
+function readableInk(css) {
+  const s = String(css || "").trim().toLowerCase();
+  let rgb = null, m;
+  if (m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s)) {
+    const h = m[1].length < 5 ? [...m[1]].map((c) => c + c).join("") : m[1];
+    rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  } else if (m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(s)) {
+    rgb = [+m[1], +m[2], +m[3]];
+  } else if (m = /^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/.exec(s)) {
+    const hh = +m[1], sat = +m[2] / 100, l = +m[3] / 100, k = (n) => (n + hh / 30) % 12, f = (n) => l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    rgb = [f(0), f(8), f(4)].map((v) => v * 255);
+  }
+  if (!rgb || rgb.some((v) => !Number.isFinite(v))) return null;
+  const [r, g, b] = rgb.map((v) => {
+    const c = Math.min(255, Math.max(0, v)) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? "#111" : "#fff";
+}
 function modelSummary(model, values, slot, t) {
   if (!model || !model.summary) return "";
   if (typeof model.summary === "function") return String(model.summary(values || {}, model, slot) || "");
@@ -1067,7 +1086,7 @@ function adapterFrom(s) {
 var structureCSS = `
 :host,[data-dr-host]{display:block;contain:layout style;position:relative}
 [data-dr-fallback],.dr-root [hidden]{display:none!important}
-.dr-root{--x-track-length:var(--dr-track-length,max(70vh,34rem));--x-track-thickness:var(--dr-track-thickness,18rem);--x-card-min:var(--dr-card-min,52px);--x-gap:var(--dr-gap,.4rem);--x-handle:var(--dr-handle-size,1.1rem);--x-tap:var(--dr-tap,44px);--x-spectrum-h:var(--dr-spectrum-height,3.5rem);--x-icon:var(--dr-icon-size,1.35rem);--x-pad:var(--dr-pad,1.25rem);--x-dur:var(--dr-duration,.12s);--x-now-w:var(--dr-now-width,2px);--x-now:var(--dr-now,#d97761);--x-week-h:var(--dr-week-height,auto);
+.dr-root{--x-track-length:var(--dr-track-length,max(70vh,34rem));--x-track-thickness:var(--dr-track-thickness,18rem);--x-gap:var(--dr-gap,.4rem);--x-handle:var(--dr-handle-size,1.1rem);--x-tap:var(--dr-tap,44px);--x-spectrum-h:var(--dr-spectrum-height,3.5rem);--x-icon:var(--dr-icon-size,1.35rem);--x-pad:var(--dr-pad,1.25rem);--x-dur:var(--dr-duration,.12s);--x-now-w:var(--dr-now-width,2px);--x-now:var(--dr-now,#d97761);--x-week-h:var(--dr-week-height,auto);
 display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;container:dr/inline-size;min-width:0}
 .dr-root *,.dr-root *::before,.dr-root *::after{box-sizing:border-box}
 @media (prefers-reduced-motion:reduce){.dr-root{--x-dur:0s}}
@@ -1086,16 +1105,19 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-spectrum{display:flex;height:var(--x-spectrum-h);overflow:hidden}
 .dr-spectrum-segment{flex:0 1 0;min-width:0}
 .dr-track-wrap{position:relative;max-width:100%}
+.dr-track-wrap:has(>.dr-track[data-orient=horizontal]){padding-inline:calc(var(--x-handle)/2)}
+.dr-track-wrap:has(>.dr-track[data-orient=vertical]){padding-block:calc(var(--x-handle)/2)}
 .dr-root[data-orient=horizontal] .dr-track-wrap{overflow-x:auto;overflow-y:hidden}
 .dr-root,.dr-root *{-webkit-tap-highlight-color:transparent}
 .dr-track{display:flex;position:relative;gap:0;user-select:none;-webkit-user-select:none}
-.dr-track[data-orient=horizontal]{flex-direction:row;height:var(--x-track-thickness);min-width:calc(var(--n,1)*(var(--x-card-min) + var(--x-handle)))}
-.dr-track[data-orient=vertical]{flex-direction:column;min-height:max(var(--x-track-length),calc(var(--n,1)*(var(--x-card-min) + var(--x-handle))))}
+.dr-track[data-orient=horizontal]{flex-direction:row;height:var(--x-track-thickness)}
+.dr-track[data-orient=vertical]{flex-direction:column;height:var(--x-track-length)}
 .dr-slot{position:relative;flex:1 1 0;min-width:0;min-height:0;display:flex}
-.dr-track[data-orient=horizontal] .dr-slot{min-width:var(--x-card-min)}
-.dr-track[data-orient=vertical] .dr-slot{min-height:var(--x-card-min)}
-.dr-slot[data-zero]{min-width:0!important;min-height:0!important;visibility:hidden;overflow:hidden}
-.dr-slot[data-dragmin]{min-width:0!important;min-height:0!important}
+.dr-slot[data-zero]{visibility:hidden;overflow:hidden;border-width:0!important}
+/* The 1px border is the floor of a basis-0 card: the negative margin cancels it, so card edges stay exactly proportional to duration (borders centred on the edge). */
+.dr-track[data-orient=horizontal] .dr-slot{margin-inline:-1px}
+.dr-track[data-orient=vertical] .dr-slot{margin-block:-1px}
+.dr-slot[data-zero]{margin:0!important}
 .dr-slot-tint{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden}
 .dr-slot-content{position:relative;display:flex;min-width:0;min-height:0;flex:1;overflow:hidden}
 .dr-track[data-orient=horizontal] .dr-slot-content{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center}
@@ -1107,7 +1129,7 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-slot-icon img,.dr-slot-icon svg{width:var(--x-icon);height:var(--x-icon);object-fit:contain}
 .dr-now-dot{display:none;position:absolute;top:0;left:50%;width:.55rem;height:.55rem;border-radius:50%;background:inherit;transform:translate(-50%,-50%)}
 .dr-slot-label,.dr-slot-model-name,.dr-slot-summary{min-width:0;overflow-wrap:anywhere}
-.dr-handle{position:relative;flex:0 0 var(--x-handle);z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center;outline-offset:-2px}
+.dr-handle{position:relative;flex:0 0 0;min-width:0;min-height:0;z-index:3;touch-action:none;display:flex;align-items:center;justify-content:center;outline-offset:-2px}
 .dr-handle::before{content:'';position:absolute}
 .dr-track[data-orient=horizontal] .dr-handle{cursor:ew-resize;flex-direction:column}
 .dr-track[data-orient=horizontal] .dr-handle::before{top:0;bottom:0;left:calc(50% - var(--x-tap)/2);width:var(--x-tap)}
@@ -1146,7 +1168,6 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-track[data-row-day] :is(.dr-slot-time,.dr-slot-label,.dr-slot-model-name,.dr-slot-summary){display:none}
 .dr-track[data-row-day] .dr-slot-model{min-height:0;padding:0}
 @container (max-width:1.7rem){.dr-track[data-row-day] .dr-slot-icon{display:none}}
-.dr-track[data-row-day] .dr-handle{flex:0 0 0;width:0}
 .dr-track[data-row-day] .dr-handle::before{left:calc(50% - var(--dr-row-tap,28px)/2);width:var(--dr-row-tap,28px)}
 .dr-track[data-row-day] .dr-handle-time{top:-1.55rem}
 .dr-track[data-row-day] .dr-now-badge{display:none}
@@ -1211,21 +1232,22 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 .dr-week-row-day{border:1px solid var(--x-border);border-radius:var(--x-radius-input);background:var(--x-surface);font-size:.8em;font-weight:600;text-transform:capitalize}
 .dr-week-row[data-selected] .dr-week-row-day{background:var(--x-accent-soft);border-color:var(--x-accent)}
 .dr-week-row[data-today] .dr-week-row-day::after{content:'';position:absolute;top:.25rem;right:.25rem;width:.35rem;height:.35rem;border-radius:50%;background:var(--x-now)}
-.dr-track[data-row-day] .dr-slot{padding:0;border-radius:.55rem}
+.dr-track[data-row-day] .dr-slot{border-radius:.55rem}
+.dr-track[data-row-day] .dr-slot-content{padding:.2rem}
 .dr-track[data-row-day] .dr-slot-carry{border-style:dashed}
 .dr-week-row[data-selected] .dr-track[data-row-day] .dr-slot:not(.dr-slot-carry){border-color:color-mix(in srgb,var(--x-accent) 55%,var(--x-border))}
 .dr-track[data-row-day] .dr-handle-grip{width:3px;height:60%;opacity:.8;background:var(--x-ink)}
 .dr-toolbar-day{font-size:.85em;font-weight:650;text-transform:capitalize;margin-inline-end:.3rem}
 .dr-spectrum{border-radius:var(--x-radius-spectrum);background:var(--x-ink)}
 .dr-spectrum-segment{opacity:.9}
-.dr-slot{border:1px solid var(--x-border);border-radius:var(--x-radius-card);background:var(--x-surface-soft);padding:.5rem}
+.dr-slot{border:1px solid var(--x-border);border-radius:var(--x-radius-card);background:var(--x-surface-soft)}
 .dr-track[data-orient=horizontal] .dr-slot{border-radius:var(--x-radius-card-h)}
 .dr-slot-tint{opacity:var(--x-tint-opacity)}
 .dr-slot[data-active]{border-color:var(--x-accent);box-shadow:inset 0 0 0 1px var(--x-accent)}
 .dr-slot[data-invalid]{border-color:var(--x-danger);border-style:dashed}
 .dr-slot-carry{opacity:var(--dr-carry-opacity,.55)}
 .dr-slot-carry{cursor:pointer;background:var(--x-surface-soft);border-style:dashed;color:inherit;font:inherit;text-align:center}
-.dr-slot-content{gap:.3rem;padding:.2rem}
+.dr-slot-content{gap:.3rem;padding:.7rem}
 .dr-slot-time{font-variant-numeric:tabular-nums;font-size:.75em;font-weight:500;color:var(--x-muted);white-space:nowrap}
 .dr-slot-label{font-size:.85em;font-weight:600}
 .dr-track[data-orient=horizontal] :is(.dr-slot-label,.dr-slot-model-name){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1402,6 +1424,16 @@ function gradientStops(pieces, colorOf) {
   }
   return stops.join(",");
 }
+function axisFraction(layout, m) {
+  const at = pieceAt(layout, m);
+  if (!at) return null;
+  let before = 0, total = 0;
+  for (const p of layout.pieces) {
+    if (p === at.piece) before = total;
+    total += p.dur;
+  }
+  return (before + at.frac * at.piece.dur) / total;
+}
 
 // src/ui/drag.js
 function attachDrag(el) {
@@ -1489,19 +1521,6 @@ function startDrag(el, e, h) {
   const horiz = track.dataset.orient === "horizontal";
   const carry = ctx.layout.pieces.find((p) => p.kind === "carry");
   const keys = ctx.layout.pieces.map((p) => p.key);
-  const loose = /* @__PURE__ */ new Set(["main:" + id]);
-  const before = keys[keys.indexOf("main:" + id) - 1];
-  if (before) loose.add(before);
-  if (frozen) {
-    loose.add("tail");
-    loose.add("tail-end");
-    const k = keys[keys.indexOf("tail-end") - 1];
-    if (k) loose.add(k);
-  }
-  for (const k of loose) {
-    const n = ctx.pieceEls.get(k);
-    if (n) n.dataset.dragmin = "";
-  }
   const st = {
     id,
     weekly,
@@ -1513,7 +1532,6 @@ function startDrag(el, e, h) {
     handle,
     horiz,
     keys,
-    loose,
     opts: weekly ? { cyclic: false, carry: carry && carry.slot } : { cyclic: true, origin: el.cfg.origin === "midnight" ? "midnight" : "first" },
     origin: ctx.layout.origin,
     pos: horiz ? e.clientX : e.clientY,
@@ -1557,74 +1575,19 @@ function startDrag(el, e, h) {
 var sizeOf = (st, r) => st.horiz ? r.width : r.height;
 var startOf = (st, r) => st.horiz ? r.left : r.top;
 function measure(st) {
-  const { pieceEls, track } = st.ctx;
-  void track.offsetHeight;
-  let avail = 0, normalMin = 0;
-  st.mins = /* @__PURE__ */ new Map();
-  st.pads = /* @__PURE__ */ new Map();
-  for (const k of st.keys) {
-    const n = pieceEls.get(k);
-    if (!n) continue;
-    avail += sizeOf(st, n.getBoundingClientRect());
-    const c = getComputedStyle(n);
-    const px = (a, b, c2, d) => (parseFloat(a) || 0) + (parseFloat(b) || 0) + (parseFloat(c2) || 0) + (parseFloat(d) || 0);
-    st.pads.set(k, st.horiz ? px(c.paddingLeft, c.paddingRight, c.borderLeftWidth, c.borderRightWidth) : px(c.paddingTop, c.paddingBottom, c.borderTopWidth, c.borderBottomWidth));
-    if (!st.loose.has(k) && !("zero" in n.dataset)) {
-      const cs = getComputedStyle(n);
-      normalMin = Math.max(normalMin, parseFloat(st.horiz ? cs.minWidth : cs.minHeight) || 0);
-    }
-  }
-  for (const k of st.keys) st.mins.set(k, st.loose.has(k) ? 0 : normalMin);
-  st.avail = avail;
-  st.delta = /* @__PURE__ */ new Map();
-  for (const k of ["main:" + st.id, "tail-end"]) {
-    const card = pieceEls.get(k);
-    const h = card && card.previousElementSibling;
-    if (!card || !h || !h.matches("[data-handle]")) continue;
-    const hr = h.getBoundingClientRect();
-    const centre = startOf(st, hr) + sizeOf(st, hr) / 2;
-    st.delta.set(k, centre - cardsBefore(st, st.durs, k));
-  }
+  const r = st.ctx.track.getBoundingClientRect();
+  st.t0 = startOf(st, r);
+  st.size = sizeOf(st, r);
 }
-function flexSizes(st, durs) {
-  const items = st.keys.map((k) => {
-    const g = Math.max(0, durs.get(k) || 0), base = st.pads.get(k) || 0;
-    return { g, base, min: Math.max(base, g > 0 ? st.mins.get(k) : 0), size: base, frozen: g <= 0 };
-  });
-  for (let pass = 0; pass <= items.length; pass++) {
-    let free = st.avail, grow = 0;
-    for (const it of items) {
-      if (it.frozen) free -= it.size;
-      else {
-        grow += it.g;
-        free -= it.base;
-      }
-    }
-    if (grow <= 0) break;
-    let violation = 0;
-    for (const it of items) if (!it.frozen) {
-      it.t = it.base + Math.max(0, free) * it.g / grow;
-      violation += Math.max(0, it.min - it.t);
-    }
-    if (violation <= 0) {
-      for (const it of items) if (!it.frozen) it.size = it.t;
-      break;
-    }
-    for (const it of items) if (!it.frozen && it.t < it.min) {
-      it.frozen = true;
-      it.size = it.min;
-    }
-  }
-  return items.map((it) => it.size);
-}
-function cardsBefore(st, durs, key) {
-  const sizes = flexSizes(st, durs);
-  let acc = 0;
-  for (let i = 0; i < st.keys.length && st.keys[i] !== key; i++) acc += sizes[i];
-  return acc;
-}
+var totalOf = (st, durs) => st.keys.reduce((s, k) => s + Math.max(0, durs.get(k) || 0), 0);
 function edgePixel(st, durs, key) {
-  return cardsBefore(st, durs, key) + (st.delta.get(key) || 0);
+  let before = 0;
+  for (const k of st.keys) {
+    if (k === key) break;
+    before += Math.max(0, durs.get(k) || 0);
+  }
+  const total = totalOf(st, durs);
+  return st.t0 + (total ? st.size * before / total : 0);
 }
 function candidate(el, st, a) {
   let target = st.origin + a;
@@ -1706,10 +1669,6 @@ function finish(el, st, cancel) {
     st.raf = 0;
   }
   delete el._$.root.dataset.dragging;
-  for (const k of st.loose) {
-    const n = st.ctx.pieceEls.get(k);
-    if (n) delete n.dataset.dragmin;
-  }
   el._drag = null;
   el._frozen = false;
   el._liveBase = null;
@@ -2896,6 +2855,8 @@ function cardFor(el, p, info) {
   if (model && model.off) card.dataset.off = "";
   card.style.flex = `${p.dur} 1 0`;
   card.style.setProperty("--dr-slot-color", preview);
+  const ink = readableInk(preview);
+  if (ink) card.style.setProperty("--dr-slot-ink", ink);
   if (p.dur <= 0) card.dataset.zero = "";
   const tint = el._mk("span", "slot-tint");
   tint.style.background = preview;
@@ -2920,7 +2881,11 @@ function cardFor(el, p, info) {
   const mname = el.label(model, slot.model);
   const summary = modelSummary(model, slot.values, slot, el.t);
   if (p.kind !== "tail") card.setAttribute("role", "listitem");
-  if (p.kind !== "tail") card.setAttribute("aria-label", el.t("slotAria", { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname }));
+  if (p.kind !== "tail") {
+    const label = el.t("slotAria", { name: nameOf(el, slot, index), start: el.fmt(r.start), end: el.fmt(r.end), model: mname });
+    card.setAttribute("aria-label", label);
+    card.title = label;
+  }
   if (active) card.setAttribute("aria-current", "true");
   if (!applyRendered(content, el._renderer("slotContent", ctx))) {
     const time = el._mk("span", "slot-time", { text: el.fmt(r.start), attrs: { "data-dr": "time" } });
@@ -2969,7 +2934,6 @@ function fillTrack(el, track, slots, layout, { weekly, day, carry, orient }) {
   const pieceEls = /* @__PURE__ */ new Map();
   track.replaceChildren();
   track.dataset.orient = orient;
-  track.style.setProperty("--n", layout.pieces.length);
   const frag = document.createDocumentFragment();
   const canDrag = !cfg.readonly && !el._badWeek;
   layout.pieces.forEach((p) => {
@@ -3092,7 +3056,7 @@ function renderRows(el) {
     track.dataset.rowDay = d;
     const layout = buildLayout(slots, { cyclic: false, carry: c && c.slot });
     const pieceEls = fillTrack(el, track, slots, layout, { weekly: true, day: d, carry: c, orient: "horizontal" });
-    el._rows.set(d, { layout, pieceEls, segEls: null });
+    el._rows.set(d, { layout, pieceEls, segEls: null, track });
     if (selected) {
       el._layout = layout;
       el._pieceEls = pieceEls;
@@ -3128,11 +3092,11 @@ function updateNow(el, force) {
     updateDial(el, n, info);
     return;
   }
-  for (const card2 of $.trackwrap.querySelectorAll(".dr-slot")) {
-    const on = card2.dataset.slotId === el._active;
-    setState(el, card2, "slot-active", on, "active");
-    if (on && card2.dataset.piece && card2.dataset.piece.startsWith("main:")) card2.setAttribute("aria-current", "true");
-    else card2.removeAttribute("aria-current");
+  for (const card of $.trackwrap.querySelectorAll(".dr-slot")) {
+    const on = card.dataset.slotId === el._active;
+    setState(el, card, "slot-active", on, "active");
+    if (on && card.dataset.piece && card.dataset.piece.startsWith("main:")) card.setAttribute("aria-current", "true");
+    else card.removeAttribute("aria-current");
   }
   if (el._segEls) for (const seg of el._segEls.values()) setState(el, seg, "spectrum-segment-active", seg.dataset.slotId === el._active, "active");
   if ($.nowLine) {
@@ -3140,22 +3104,22 @@ function updateNow(el, force) {
     $.nowLine = null;
   }
   if (!cfg.nowLine || !el._layout || el._frozen) return;
-  let layout = el._layout, pieceEls = el._pieceEls;
+  let layout = el._layout, track = $.track;
   if (el._rows) {
     const r = el._rows.get(n.day);
     if (!r) return;
-    ({ layout, pieceEls } = r);
+    layout = r.layout;
+    track = r.track;
   } else if (el.weekMode && el._sel !== n.day) return;
-  const at = pieceAt(layout, n.minutes);
-  const card = at && pieceEls && pieceEls.get(at.piece.key);
-  if (!card) return;
+  const frac = axisFraction(layout, n.minutes);
+  if (frac === null) return;
   const line = el._mk("div", "now-line", { attrs: { role: "img", "aria-label": el.t("nowAria", { time: el.fmt(n.minutes) }) } });
-  const pct = `${(at.frac * 100).toFixed(3)}%`;
+  const pct = `${(frac * 100).toFixed(3)}%`;
   if (el._rows || el.resolvedOrientation === "horizontal") line.style.left = pct;
   else line.style.top = pct;
-  if (at.frac > 0.5) line.dataset.flip = "";
+  if (frac > 0.5) line.dataset.flip = "";
   line.append(el._mk("span", "now-dot"), el._mk("span", "now-badge", { text: el.t("nowLabel") }));
-  card.append(line);
+  track.append(line);
   $.nowLine = line;
 }
 

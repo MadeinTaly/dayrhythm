@@ -656,7 +656,7 @@ Public variables are **never set by the library on `:host`** (or on the element 
 | Lines | `--dr-border`, `--dr-shadow` |
 | Now line | `--dr-now` (`#d97761`), `--dr-now-width` (`2px`) |
 | Shape | `--dr-radius-panel`, `--dr-radius-card`, `--dr-radius-card-h`, `--dr-radius-chip`, `--dr-radius-input`, `--dr-radius-button`, `--dr-radius-spectrum`, `--dr-radius-tab` |
-| Size | `--dr-track-length` (vertical `max(70vh, 34rem)` as minimum length), `--dr-track-thickness` (horizontal `18rem`), `--dr-card-min` (`52px`), `--dr-gap` (`0.4rem`), `--dr-pad`, `--dr-handle-size` (`1.1rem`), `--dr-icon-size` (`1.35rem`), `--dr-spectrum-height` (`3.5rem`), `--dr-tap` (`44px`), `--dr-week-height` |
+| Size | `--dr-track-length` (vertical `max(70vh, 34rem)`: the exact length of the 24 h axis), `--dr-track-thickness` (horizontal `18rem`), `--dr-gap` (`0.4rem`), `--dr-pad`, `--dr-handle-size` (`1.1rem`), `--dr-icon-size` (`1.35rem`), `--dr-spectrum-height` (`3.5rem`), `--dr-tap` (`44px`), `--dr-week-height` |
 | Effects | `--dr-tint-opacity` (`0.25`), `--dr-off-pattern`, `--dr-field-accent`, `--dr-carry-opacity` (`0.55`), `--dr-duration` (`.12s`; `0s` under reduced motion) |
 | Type | `--dr-font`, `--dr-font-size` (all sizes in `em` of it) |
 
@@ -687,7 +687,7 @@ Stateful parts carry an extra part token (`::part(slot-active)`), because `::par
 
 - **Specificity**: the built-in base rules are nested under `.dr-root:not([data-theme=none])` and are adopted after a theme's `<style>`, so a skin rule that only equals them in specificity loses (`".dr-slot"` -> `.dr-root[data-theme] .dr-slot` ties with the base `.dr-slot` and the base wins for `background`, `border`...). Make skin selectors one class more specific, e.g. `".dr-track .dr-slot"`.
 - **Root selectors**: a skin key `""` styles the root panel itself; a key starting with `&` is attached to the root, e.g. `"&:has(.dr-dial)"` styles the root only when the layout is the dial.
-- **Per-slot colour**: `--dr-slot-color` is set inline on every `slot` card, `spectrum-segment` and dial `dial-arc` (the model's resolved preview colour, as used for the tint; `off` models get their muted colour on segments/arcs). Segments also get `--dr-next-color` (the next piece's colour, wrapping) for blended gradients. Skin example (inside a theme's `skin`):
+- **Per-slot colour**: `--dr-slot-ink` (`#111` or `#fff`, by luminance) is set next to it on every `slot` card when the colour is a plain hex, `rgb()` or `hsl()` value (not for gradients or `color-mix`). `--dr-slot-color` is set inline on every `slot` card, `spectrum-segment` and dial `dial-arc` (the model's resolved preview colour, as used for the tint; `off` models get their muted colour on segments/arcs). Segments also get `--dr-next-color` (the next piece's colour, wrapping) for blended gradients. Skin example (inside a theme's `skin`):
   `".dr-track .dr-slot": "background:color-mix(in srgb,var(--dr-slot-color) 22%,transparent);border:1px solid var(--dr-slot-color);box-shadow:inset 0 0 18px color-mix(in srgb,var(--dr-slot-color) 30%,transparent)"`,
   `".dr-spectrum-segment": "background:linear-gradient(90deg,var(--dr-slot-color) 55%,var(--dr-next-color))"`,
   `".dr-spectrum-segment[data-active]": "filter:drop-shadow(0 0 8px var(--dr-slot-color))"`,

@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mergeConfig, jsonSafe, parseAttr, defaults, ATTRS, KNOWN } from '../../src/ui/config.js';
 import { makeT, locales } from '../../src/i18n/index.js';
-import { buildLayout, pieceAt, gradientStops } from '../../src/ui/layout.js';
-import { coerceField, fmtField, interp, modelPreview, modelSummary, inWindow, modelsFor, defaultValues } from '../../src/ui/model.js';
+import { buildLayout, pieceAt, axisFraction, gradientStops } from '../../src/ui/layout.js';
+import { coerceField, fmtField, interp, readableInk, modelPreview, modelSummary, inWindow, modelsFor, defaultValues } from '../../src/ui/model.js';
 import { adapterFrom } from '../../src/storage.js';
 import { offsetFor } from '../../src/ui/clock.js';
 
@@ -164,4 +164,32 @@ test('clock: offsetFor computes the difference to the browser clock', () => {
   const plus = new Date(now.getTime() + 90 * 60000);
   const p = `${String(plus.getHours()).padStart(2, '0')}:${String(plus.getMinutes()).padStart(2, '0')}`;
   assert.ok(Math.abs(offsetFor(p, opts) - 90) <= 1.1);
+});
+
+test('layout: after removing a slot the now position is still its clock fraction of the 24 h axis', () => {
+  const posOf = axisFraction;
+  const day = [S('a', '00:00'), S('b', '07:00'), S('c', '12:00'), S('d', '20:00')];
+  for (const rm of [null, 'c', 'a', 'b']) {
+    const slots = day.filter((s) => s.id !== rm);
+    const mid = buildLayout(slots, { cyclic: true, origin: 'midnight' });
+    assert.equal(mid.pieces.reduce((s, p) => s + p.dur, 0), 1440);
+    const first = buildLayout(slots, { cyclic: true, origin: 'first' });
+    for (const m of [0, 59.5, 420, 600, 900, 1260, 1439.9]) {
+      assert.ok(Math.abs(posOf(mid, m) - m / 1440) < 1e-9, `midnight, removed ${rm}, at ${m}`);
+      assert.ok(Math.abs(posOf(first, m) - (((m - first.origin) % 1440) + 1440) % 1440 / 1440) < 1e-9, `first, removed ${rm}, at ${m}`);
+    }
+  }
+});
+
+test('readableInk picks dark text on light colours and light text on dark ones', () => {
+  assert.equal(readableInk('#ffffff'), '#111');
+  assert.equal(readableInk('#fc0'), '#111');
+  assert.equal(readableInk('rgb(250, 240, 200)'), '#111');
+  assert.equal(readableInk('hsl(50 90% 70%)'), '#111');
+  assert.equal(readableInk('#102030'), '#fff');
+  assert.equal(readableInk('rgb(20 30 120)'), '#fff');
+  assert.equal(readableInk('hsl(220, 60%, 20%)'), '#fff');
+  assert.equal(readableInk('linear-gradient(red, blue)'), null);
+  assert.equal(readableInk('color-mix(in oklab, red, blue)'), null);
+  assert.equal(readableInk(undefined), null);
 });

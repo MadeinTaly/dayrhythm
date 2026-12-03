@@ -80,16 +80,9 @@ function startDrag(el, e, h) {
   }
   const horiz = track.dataset.orient === 'horizontal';
   const carry = ctx.layout.pieces.find((p) => p.kind === 'carry');
-  // The two cards next to the dragged edge (and, at the seam, the wrap-around pieces) lose their minimum size
-  // while dragging, so they follow their real duration and the edge can follow the finger down to `minGap`.
   const keys = ctx.layout.pieces.map((p) => p.key);
-  const loose = new Set(['main:' + id]);
-  const before = keys[keys.indexOf('main:' + id) - 1];
-  if (before) loose.add(before);
-  if (frozen) { loose.add('tail'); loose.add('tail-end'); const k = keys[keys.indexOf('tail-end') - 1]; if (k) loose.add(k); }
-  for (const k of loose) { const n = ctx.pieceEls.get(k); if (n) n.dataset.dragmin = ''; }
   const st = {
-    id, weekly, day: ctx.day, ctx, slots0: slots, base: el._value, frozen, handle, horiz, keys, loose,
+    id, weekly, day: ctx.day, ctx, slots0: slots, base: el._value, frozen, handle, horiz, keys,
     opts: weekly ? { cyclic: false, carry: carry && carry.slot } : { cyclic: true, origin: el.cfg.origin === 'midnight' ? 'midnight' : 'first' },
     origin: ctx.layout.origin, pos: horiz ? e.clientX : e.clientY,
     startMin: parseTime(slots[idx].time), cur: parseTime(slots[idx].time), raf: 0,
@@ -126,71 +119,21 @@ function startDrag(el, e, h) {
 const sizeOf = (st, r) => (st.horiz ? r.width : r.height);
 const startOf = (st, r) => (st.horiz ? r.left : r.top);
 
-/**
- * Snapshot of the track at drag start: total length of the cards, minimum size of each card and, for each edge,
- * the distance between the handle centre and the cards before it (handles and gaps, constant while dragging).
- */
+/** The track is the whole axis (cards flex by duration, handles overlay it): its rect is all the geometry a drag needs. */
 function measure(st) {
-  const { pieceEls, track } = st.ctx;
-  void track.offsetHeight; // apply data-dragmin before measuring
-  let avail = 0, normalMin = 0;
-  st.mins = new Map();
-  st.pads = new Map(); // padding + border along the axis: a flex item with basis 0 still takes that much
-  for (const k of st.keys) {
-    const n = pieceEls.get(k);
-    if (!n) continue;
-    avail += sizeOf(st, n.getBoundingClientRect());
-    const c = getComputedStyle(n);
-    const px = (a, b, c2, d) => (parseFloat(a) || 0) + (parseFloat(b) || 0) + (parseFloat(c2) || 0) + (parseFloat(d) || 0);
-    st.pads.set(k, st.horiz ? px(c.paddingLeft, c.paddingRight, c.borderLeftWidth, c.borderRightWidth)
-      : px(c.paddingTop, c.paddingBottom, c.borderTopWidth, c.borderBottomWidth));
-    if (!st.loose.has(k) && !('zero' in n.dataset)) {
-      const cs = getComputedStyle(n);
-      normalMin = Math.max(normalMin, parseFloat(st.horiz ? cs.minWidth : cs.minHeight) || 0);
-    }
-  }
-  for (const k of st.keys) st.mins.set(k, st.loose.has(k) ? 0 : normalMin);
-  st.avail = avail;
-  st.delta = new Map();
-  for (const k of ['main:' + st.id, 'tail-end']) {
-    const card = pieceEls.get(k);
-    const h = card && card.previousElementSibling;
-    if (!card || !h || !h.matches('[data-handle]')) continue;
-    const hr = h.getBoundingClientRect();
-    const centre = startOf(st, hr) + sizeOf(st, hr) / 2;
-    st.delta.set(k, centre - cardsBefore(st, st.durs, k));
-  }
+  const r = st.ctx.track.getBoundingClientRect();
+  st.t0 = startOf(st, r);
+  st.size = sizeOf(st, r);
 }
 
-/** Card sizes as the browser lays them out: flex-grow = duration, basis 0, with minimum sizes (CSS flexbox). */
-function flexSizes(st, durs) {
-  const items = st.keys.map((k) => {
-    const g = Math.max(0, durs.get(k) || 0), base = st.pads.get(k) || 0;
-    return { g, base, min: Math.max(base, g > 0 ? st.mins.get(k) : 0), size: base, frozen: g <= 0 };
-  });
-  for (let pass = 0; pass <= items.length; pass++) {
-    let free = st.avail, grow = 0;
-    for (const it of items) { if (it.frozen) free -= it.size; else { grow += it.g; free -= it.base; } }
-    if (grow <= 0) break;
-    let violation = 0;
-    for (const it of items) if (!it.frozen) { it.t = it.base + (Math.max(0, free) * it.g) / grow; violation += Math.max(0, it.min - it.t); }
-    if (violation <= 0) { for (const it of items) if (!it.frozen) it.size = it.t; break; }
-    for (const it of items) if (!it.frozen && it.t < it.min) { it.frozen = true; it.size = it.min; }
-  }
-  return items.map((it) => it.size);
-}
-
-/** Total size of the cards before card `key` (the dragged edge sits right after them). */
-function cardsBefore(st, durs, key) {
-  const sizes = flexSizes(st, durs);
-  let acc = 0;
-  for (let i = 0; i < st.keys.length && st.keys[i] !== key; i++) acc += sizes[i];
-  return acc;
-}
+const totalOf = (st, durs) => st.keys.reduce((s, k) => s + Math.max(0, durs.get(k) || 0), 0);
 
 /** Screen position of the handle in front of card `key` for these durations. */
 function edgePixel(st, durs, key) {
-  return cardsBefore(st, durs, key) + (st.delta.get(key) || 0);
+  let before = 0;
+  for (const k of st.keys) { if (k === key) break; before += Math.max(0, durs.get(k) || 0); }
+  const total = totalOf(st, durs);
+  return st.t0 + (total ? (st.size * before) / total : 0);
 }
 
 /** Result of dragging to axis minute `a` (0..1440 from the origin): slots, minutes, durations, edge pixel. */
@@ -263,7 +206,6 @@ function finish(el, st, cancel) {
   if (el._drag !== st) return;
   if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
   delete el._$.root.dataset.dragging;
-  for (const k of st.loose) { const n = st.ctx.pieceEls.get(k); if (n) delete n.dataset.dragmin; }
   el._drag = null;
   el._frozen = false;
   el._liveBase = null;

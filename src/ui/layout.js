@@ -61,3 +61,12 @@ export function gradientStops(pieces, colorOf) {
   }
   return stops.join(',');
 }
+
+/** Clock minute `m` as a fraction of the track: pieces before it plus the part inside its own piece. */
+export function axisFraction(layout, m) {
+  const at = pieceAt(layout, m);
+  if (!at) return null;
+  let before = 0, total = 0;
+  for (const p of layout.pieces) { if (p === at.piece) before = total; total += p.dur; }
+  return (before + at.frac * at.piece.dur) / total;
+}

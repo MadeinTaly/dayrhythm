@@ -84,6 +84,24 @@ export function modelPreview(model, index, values, slot) {
   return model.off ? 'transparent' : hue(index);
 }
 
+/** '#111' or '#fff', whichever reads better on a plain CSS colour (hex, rgb(), hsl()); null for anything else (gradients, color-mix...). */
+export function readableInk(css) {
+  const s = String(css || '').trim().toLowerCase();
+  let rgb = null, m;
+  if ((m = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(s))) {
+    const h = m[1].length < 5 ? [...m[1]].map((c) => c + c).join('') : m[1];
+    rgb = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  } else if ((m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)/.exec(s))) {
+    rgb = [+m[1], +m[2], +m[3]];
+  } else if ((m = /^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/.exec(s))) {
+    const hh = +m[1], sat = +m[2] / 100, l = +m[3] / 100, k = (n) => (n + hh / 30) % 12, f = (n) => l - sat * Math.min(l, 1 - l) * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1));
+    rgb = [f(0), f(8), f(4)].map((v) => v * 255);
+  }
+  if (!rgb || rgb.some((v) => !Number.isFinite(v))) return null;
+  const [r, g, b] = rgb.map((v) => { const c = Math.min(255, Math.max(0, v)) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.179 ? '#111' : '#fff';
+}
+
 export function modelSummary(model, values, slot, t) {
   if (!model || !model.summary) return '';
   if (typeof model.summary === 'function') return String(model.summary(values || {}, model, slot) || '');
