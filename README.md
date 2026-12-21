@@ -87,8 +87,9 @@ el.theme = {
 };
 ```
 
-Eight ready-made themes ship as `dayrhythm/themes` (outside the element bundle): **Dose, Blueprint, Console,
-Terminal, Ultraviolet, Brutal, Garden, Sticker**. Pass one as `theme`, or register them and use the names:
+Twenty-three ready-made themes ship as `dayrhythm/themes` (outside the element bundle): **Dose, Blueprint, Console,
+Terminal, Ultraviolet, Brutal, Garden, Sticker, Glow, Arcade, Lumen, Midnight, Kiln, Sakura, Nordic, Dune, Abyss,
+Newsprint, Vapor, Espresso, Candy, Contrast, E-ink**. Pass one as `theme`, or register them and use the names:
 
 ```js
 import { themes } from 'dayrhythm';

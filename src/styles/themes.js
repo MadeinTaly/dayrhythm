@@ -5,7 +5,7 @@ const P = {
   organic: {
     light: { bg: '#edf6f2', surface: '#fbfefb', 'surface-soft': '#e2f0e9', ink: '#163e38', muted: '#57716b', accent: '#146b59', 'accent-soft': '#d3ebe0', 'accent-ink': '#ffffff', focus: '#146b59', danger: '#a3372a', border: '#cbded4', shadow: '0 12px 40px rgb(30 74 55 / 5%)', overlay: '#0a292566' },
     dark: { bg: '#102824', surface: '#193730', 'surface-soft': '#23453c', ink: '#edf7ef', muted: '#b0c8bb', accent: '#a6dfc5', 'accent-soft': '#2c5548', 'accent-ink': '#0e2a24', focus: '#a6dfc5', danger: '#ff9d8f', border: '#38574b', shadow: '0 12px 40px rgb(0 16 12 / 14%)', overlay: '#02100dbb' },
-    shape: { 'radius-panel': '28px 28px 12px 28px', 'radius-dialog': '36px 36px 36px 12px', 'radius-card': '20px', 'radius-card-h': '26px 26px 14px 14px', 'radius-chip': '999px', 'radius-input': '1rem', 'radius-button': '999px', 'radius-spectrum': '100% 40% 70% 30% / 30% 60% 40% 60%', 'radius-tab': '999px', font: '"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif', 'tint-opacity': '.25' },
+    shape: { 'radius-panel': '28px 28px 12px 28px', 'radius-dialog': '36px 36px 36px 12px', 'radius-card': '20px', 'radius-card-h': '26px 26px 14px 14px', 'radius-chip': '999px', 'radius-input': '1rem', 'radius-button': '999px', 'radius-spectrum': '1rem', 'radius-tab': '999px', font: '"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif', 'tint-opacity': '.25' },
   },
   neutral: {
     light: { bg: '#f8fafc', surface: '#ffffff', 'surface-soft': '#f1f5f9', ink: '#0f172a', muted: '#475569', accent: '#2563eb', 'accent-soft': '#dbeafe', 'accent-ink': '#ffffff', focus: '#2563eb', danger: '#b91c1c', border: '#d5dbe4', shadow: 'none', overlay: '#0f172a66' },

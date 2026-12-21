@@ -5,6 +5,7 @@ import { WEEKDAYS } from '../core/time.js';
 import { defaultValues, modelPreview, modelsFor } from './model.js';
 import { applyRendered, fillIcon } from './dom.js';
 import { buildField } from './fields.js';
+import { nameOf } from './render/track.js';
 
 const ERR = { 'min-gap': 'err.minGap', 'duplicate-time': 'err.duplicateTime', 'time-format': 'err.timeFormat', 'min-slots': 'err.minSlots', locked: 'err.locked', 'max-slots': 'err.maxSlots' };
 
@@ -73,7 +74,7 @@ export function openEditor(el, id) {
   const hasFields = el.models.some((m) => m.fields && m.fields.length);
   const mode = cfg.editor === 'quick' || cfg.editor === 'full' ? cfg.editor : (cfg.rename || cfg.remove || cfg.timeEdit || hasFields) ? 'full' : 'quick';
   const cur = () => { const l = el._locate(id); return l ? l.slot : null; };
-  const slotName = () => { const s = cur(); const l = el._locate(id); if (!s) return ''; const idx = el._slotsOf(l.day).findIndex((x) => x.id === id); return s.label || t('slotDefault', { n: idx + 1 }); };
+  const slotName = () => { const s = cur(); const l = el._locate(id); if (!s) return ''; const idx = el._slotsOf(l.day).findIndex((x) => x.id === id); return nameOf(el, s, idx); };
   closeDialog(el, true);
   el._editing = id;
   const { d, h, body, actions } = shell(el, mode === 'quick' ? t('pickModel', { name: slotName() }) : slotName(), () => {
@@ -107,7 +108,7 @@ export function openEditor(el, id) {
     }
     if (cfg.rename) {
       const lab = el._mk('label', 'label', { text: t('slotName') });
-      const inp = el._mk('input', 'input', { generic: ['input'], attrs: { type: 'text', maxlength: cfg.labelMax || 40, placeholder: t('slotDefault', { n: el._slotsOf(el._locate(id).day).findIndex((x) => x.id === id) + 1 }) } });
+      const inp = el._mk('input', 'input', { generic: ['input'], attrs: { type: 'text', maxlength: cfg.labelMax || 40, placeholder: el.label(el.modelOf(s0.model), s0.model) } });
       inp.value = s0.label || '';
       inp.disabled = isLocked(s0, 'label');
       inp.oninput = () => sess.input({ label: inp.value });

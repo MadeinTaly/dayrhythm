@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Narrow slot cards turn their text vertical (time, name, values along the card) instead of wrapping letter by letter; only the icon and summary drop out on the thinnest cards.
+- An unnamed slot reads as its model ("Comfort"), not "Slot 3", on cards, handles, the editor and screen-reader announcements; the model name is no longer repeated under the label.
+- Week bar: below 560px the day tabs take their own full row, so all seven days stay visible.
+- Dial: the hour labels sit inside the drawing and no longer get clipped at the edges.
+- `organic`: the spectrum bar is a rounded bar, no longer an oval blob.
+- Ten new themes in `dayrhythm/themes`: Sakura, Nordic, Dune, Abyss, Newsprint, Vapor, Espresso, Candy, Contrast (high legibility), E-ink (greyscale for e-paper). `ThemeId` now lists all 23.
+- Site: theme picker scrolls on one row, compact nav on phones.
+
 ## 0.8.2
 
 - Fix: the track is now exactly the 24 h axis. Card size is strictly proportional to duration (no minimum card size, no padding or border floor, zero-length pieces take no space), drag handles take no room in the flow, and the now line is placed on the track at the clock fraction of the axis (it used to sit inside its card, so it drifted from the clock position whenever slots were added, removed or moved). Narrow cards clip their content; the full slot text is the card's tooltip. `--dr-card-min` is gone; card padding moved to `slot-content`.

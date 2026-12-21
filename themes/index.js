@@ -9,6 +9,7 @@ const times = '.dr-slot-time,.dr-handle-time,.dr-now-badge';
 const T = '.dr-track ', N = '.dr-track.dr-track[data-orient] ';
 const NH = '.dr-track.dr-track[data-orient=horizontal] ', NV = '.dr-track.dr-track[data-orient=vertical] ';
 const D = '&:has(.dr-dial)';
+const shape = (r, chip, font, tint) => ({ 'radius-panel': r, 'radius-dialog': r, 'radius-card': r, 'radius-card-h': r, 'radius-chip': chip, 'radius-input': chip === '999px' ? '12px' : chip, 'radius-button': chip, 'radius-spectrum': r, 'radius-tab': chip === '999px' ? '12px' : chip, font, 'tint-opacity': tint });
 
 const list = [
   {
@@ -279,6 +280,112 @@ const list = [
       '.dr-dial-center-time': 'transform:translateY(-8px);font:500 26px "Boska","Iowan Old Style",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.03em;fill:var(--x-ink)',
       '.dr-dial-center-label': 'transform:translateY(10px);font:500 6.5px "Geist",ui-sans-serif,sans-serif;fill:var(--x-muted)',
       '.dr-dial-center-remaining': 'transform:translateY(8px);font:500 5px "Geist",ui-sans-serif,sans-serif;fill:var(--x-accent)',
+    },
+  },
+  {
+    id: 'sakura', title: 'Sakura',
+    description: 'Washi pink paper, sumi ink, a vermilion stamp for now, a brush serif for names.',
+    light: { bg: 'oklch(97% 0.014 10)', surface: 'oklch(99% 0.006 10)', 'surface-soft': 'oklch(94.5% 0.022 8)', ink: 'oklch(22% 0.015 20)', muted: 'oklch(48% 0.03 15)', now: 'oklch(56% 0.19 30)', accent: 'oklch(56% 0.19 30)', 'accent-soft': 'oklch(90% 0.05 15)', 'accent-ink': 'oklch(99% 0.006 10)', focus: 'oklch(50% 0.19 30)', danger: 'oklch(50% 0.2 25)', border: 'oklch(87% 0.03 10)', shadow: '0 1px 2px oklch(30% 0.04 15 / 0.06), 0 18px 40px -24px oklch(45% 0.1 15 / 0.35)', overlay: 'oklch(22% 0.015 20 / 0.4)' },
+    dark: { bg: 'oklch(15% 0.014 15)', surface: 'oklch(19% 0.018 15)', 'surface-soft': 'oklch(24% 0.025 12)', ink: 'oklch(95% 0.015 10)', muted: 'oklch(74% 0.03 10)', now: 'oklch(72% 0.16 30)', accent: 'oklch(72% 0.16 30)', 'accent-soft': 'oklch(33% 0.07 20)', 'accent-ink': 'oklch(16% 0.02 15)', focus: 'oklch(74% 0.16 30)', danger: 'oklch(72% 0.15 25)', border: 'oklch(32% 0.03 12)', shadow: 'none', overlay: 'oklch(6% 0.01 15 / 0.7)' },
+    shape: shape('12px', '999px', '"Zen Kaku Gothic New",ui-sans-serif,system-ui,sans-serif', '.5'),
+    skin: {
+      '.dr-slot-label': 'font-family:"Shippori Mincho","Hiragino Mincho ProN",ui-serif,Georgia,serif;font-weight:600',
+      [times]: 'font-variant-numeric:tabular-nums;letter-spacing:.04em',
+      [N + '.dr-now-badge']: 'border-radius:2px;background:var(--x-now);color:var(--x-accent-ink)',
+    },
+  },
+  {
+    id: 'nordic', title: 'Nordic',
+    description: 'Frost white and birch by day, slate by night, soft wide corners, one cold teal.',
+    light: { bg: 'oklch(97.5% 0.005 230)', surface: 'oklch(99.5% 0.002 230)', 'surface-soft': 'oklch(95% 0.008 230)', ink: 'oklch(25% 0.02 240)', muted: 'oklch(52% 0.02 240)', now: 'oklch(55% 0.09 200)', accent: 'oklch(55% 0.09 200)', 'accent-soft': 'oklch(91% 0.035 200)', 'accent-ink': 'oklch(99% 0.004 200)', focus: 'oklch(50% 0.1 200)', danger: 'oklch(55% 0.15 25)', border: 'oklch(89% 0.01 230)', shadow: '0 1px 2px oklch(30% 0.02 240 / 0.05), 0 12px 32px -18px oklch(40% 0.03 240 / 0.25)', overlay: 'oklch(25% 0.02 240 / 0.35)' },
+    dark: { bg: 'oklch(22% 0.015 245)', surface: 'oklch(26% 0.018 245)', 'surface-soft': 'oklch(30% 0.02 245)', ink: 'oklch(94% 0.008 230)', muted: 'oklch(74% 0.015 235)', now: 'oklch(80% 0.09 200)', accent: 'oklch(80% 0.09 200)', 'accent-soft': 'oklch(36% 0.04 210)', 'accent-ink': 'oklch(20% 0.02 240)', focus: 'oklch(82% 0.09 200)', danger: 'oklch(72% 0.13 25)', border: 'oklch(36% 0.02 245)', shadow: 'none', overlay: 'oklch(10% 0.01 245 / 0.65)' },
+    shape: shape('20px', '999px', '"Inter","Segoe UI",ui-sans-serif,system-ui,sans-serif', '.4'),
+    skin: { '.dr-slot-label': 'font-weight:500;letter-spacing:-.01em', '.dr-slot': 'box-shadow:0 1px 0 oklch(100% 0 0 / 0.6) inset' },
+  },
+  {
+    id: 'dune', title: 'Dune',
+    description: 'Sandstone by day, desert dusk by night, terracotta signal, a wide grotesk with sun-baked cards.',
+    light: { bg: 'oklch(94% 0.03 75)', surface: 'oklch(97% 0.02 75)', 'surface-soft': 'oklch(91% 0.04 70)', ink: 'oklch(27% 0.04 45)', muted: 'oklch(50% 0.05 50)', now: 'oklch(56% 0.15 40)', accent: 'oklch(56% 0.15 40)', 'accent-soft': 'oklch(87% 0.06 55)', 'accent-ink': 'oklch(98% 0.01 75)', focus: 'oklch(50% 0.15 40)', danger: 'oklch(50% 0.18 25)', border: 'oklch(84% 0.04 70)', shadow: '0 18px 40px -26px oklch(45% 0.1 45 / 0.45)', overlay: 'oklch(27% 0.04 45 / 0.4)' },
+    dark: { bg: 'oklch(19% 0.03 35)', surface: 'oklch(23% 0.035 35)', 'surface-soft': 'oklch(28% 0.04 38)', ink: 'oklch(94% 0.03 75)', muted: 'oklch(75% 0.04 65)', now: 'oklch(75% 0.14 55)', accent: 'oklch(75% 0.14 55)', 'accent-soft': 'oklch(35% 0.07 45)', 'accent-ink': 'oklch(19% 0.03 35)', focus: 'oklch(78% 0.14 55)', danger: 'oklch(70% 0.16 25)', border: 'oklch(35% 0.04 40)', shadow: 'none', overlay: 'oklch(8% 0.02 35 / 0.7)' },
+    shape: shape('6px', '6px', '"Archivo",ui-sans-serif,system-ui,sans-serif', '.55'),
+    skin: {
+      '.dr-slot-label': 'font-stretch:125%;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:.78em',
+      '.dr-slot': 'box-shadow:inset 0 -18px 24px -20px oklch(40% 0.12 40 / 0.5)',
+    },
+  },
+  {
+    id: 'abyss', title: 'Abyss', scheme: 'dark',
+    description: 'Deep-sea navy, slots glowing like bioluminescence, cyan signal, soft rounded cards.',
+    light: { bg: 'oklch(14% 0.04 245)', surface: 'oklch(18% 0.05 245)', 'surface-soft': 'oklch(22% 0.055 240)', ink: 'oklch(95% 0.02 220)', muted: 'oklch(72% 0.05 225)', now: 'oklch(86% 0.14 195)', accent: 'oklch(86% 0.14 195)', 'accent-soft': 'oklch(30% 0.07 210)', 'accent-ink': 'oklch(16% 0.04 240)', focus: 'oklch(88% 0.14 195)', danger: 'oklch(74% 0.16 20)', border: 'oklch(30% 0.06 240)', shadow: '0 0 0 1px oklch(40% 0.08 220 / 0.3), 0 24px 60px -30px oklch(70% 0.14 200 / 0.35)', overlay: 'oklch(6% 0.03 245 / 0.75)' },
+    shape: shape('18px', '999px', '"Sora",ui-sans-serif,system-ui,sans-serif', '.28'),
+    skin: {
+      '.dr-slot': 'box-shadow:inset 0 0 22px -6px color-mix(in srgb,var(--dr-slot-color) 70%,transparent)',
+      '.dr-slot-icon': 'color:color-mix(in srgb,var(--dr-slot-color) 70%,white);filter:drop-shadow(0 0 5px var(--dr-slot-color))',
+      '.dr-spectrum-segment': 'opacity:1;box-shadow:0 0 14px -2px var(--dr-slot-color)',
+    },
+  },
+  {
+    id: 'newsprint', title: 'Newsprint',
+    description: 'Newspaper stock, black headline serif, hairline column rules, one red for now.',
+    light: { bg: 'oklch(95.5% 0.008 90)', surface: 'oklch(97.5% 0.006 90)', 'surface-soft': 'oklch(93% 0.008 90)', ink: 'oklch(15% 0 0)', muted: 'oklch(42% 0 0)', now: 'oklch(52% 0.2 27)', accent: 'oklch(15% 0 0)', 'accent-soft': 'oklch(88% 0.006 90)', 'accent-ink': 'oklch(97% 0.006 90)', focus: 'oklch(52% 0.2 27)', danger: 'oklch(52% 0.2 27)', border: 'oklch(25% 0 0)', shadow: 'none', overlay: 'oklch(15% 0 0 / 0.5)' },
+    dark: { bg: 'oklch(16% 0 0)', surface: 'oklch(19% 0 0)', 'surface-soft': 'oklch(23% 0 0)', ink: 'oklch(93% 0.006 90)', muted: 'oklch(70% 0.004 90)', now: 'oklch(68% 0.18 27)', accent: 'oklch(93% 0.006 90)', 'accent-soft': 'oklch(30% 0 0)', 'accent-ink': 'oklch(16% 0 0)', focus: 'oklch(68% 0.18 27)', danger: 'oklch(68% 0.18 27)', border: 'oklch(70% 0 0)', shadow: 'none', overlay: 'oklch(5% 0 0 / 0.75)' },
+    shape: shape('0', '0', '"Libre Franklin",ui-sans-serif,system-ui,sans-serif', '.35'),
+    skin: {
+      '.dr-slot-label': 'font-family:"Playfair Display","Times New Roman",ui-serif,serif;font-weight:900;font-size:1em',
+      [times]: 'font-family:"Libre Franklin",ui-sans-serif,sans-serif;font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:.06em',
+      '.dr-slot-summary': 'font-style:italic',
+    },
+  },
+  {
+    id: 'vapor', title: 'Vapor', scheme: 'dark',
+    description: 'Dusk gradient from violet to magenta, chrome-pink ink, a cyan horizon line for now.',
+    light: { bg: 'oklch(17% 0.07 300)', surface: 'oklch(21% 0.09 305)', 'surface-soft': 'oklch(26% 0.1 310)', ink: 'oklch(96% 0.03 340)', muted: 'oklch(78% 0.08 330)', now: 'oklch(86% 0.15 200)', accent: 'oklch(72% 0.24 350)', 'accent-soft': 'oklch(34% 0.13 340)', 'accent-ink': 'oklch(16% 0.06 300)', focus: 'oklch(86% 0.15 200)', danger: 'oklch(78% 0.16 60)', border: 'oklch(40% 0.14 320)', shadow: '0 30px 60px -30px oklch(65% 0.25 350 / 0.5)', overlay: 'oklch(8% 0.05 300 / 0.75)' },
+    shape: shape('14px', '999px', '"Space Grotesk",ui-sans-serif,system-ui,sans-serif', '.4'),
+    skin: {
+      '': 'background:linear-gradient(180deg,oklch(21% 0.09 305),oklch(26% 0.13 345))',
+      '.dr-slot-label': 'font-style:italic;font-weight:700;text-shadow:0 0 8px oklch(72% 0.24 350 / 0.6)',
+      [N + '.dr-now-line']: 'box-shadow:0 0 10px 1px var(--x-now)',
+    },
+  },
+  {
+    id: 'espresso', title: 'Espresso',
+    description: 'Latte foam by day, roasted bean by night, crema accent, a warm slab for times.',
+    light: { bg: 'oklch(95% 0.018 70)', surface: 'oklch(98% 0.01 70)', 'surface-soft': 'oklch(92% 0.025 65)', ink: 'oklch(25% 0.035 45)', muted: 'oklch(48% 0.035 50)', now: 'oklch(55% 0.12 55)', accent: 'oklch(42% 0.07 45)', 'accent-soft': 'oklch(88% 0.04 65)', 'accent-ink': 'oklch(97% 0.012 70)', focus: 'oklch(45% 0.09 50)', danger: 'oklch(50% 0.17 28)', border: 'oklch(85% 0.025 65)', shadow: '0 1px 2px oklch(25% 0.035 45 / 0.08), 0 16px 36px -22px oklch(30% 0.05 45 / 0.4)', overlay: 'oklch(25% 0.035 45 / 0.4)' },
+    dark: { bg: 'oklch(17% 0.02 50)', surface: 'oklch(21% 0.025 50)', 'surface-soft': 'oklch(25% 0.03 52)', ink: 'oklch(93% 0.02 75)', muted: 'oklch(72% 0.03 65)', now: 'oklch(78% 0.11 70)', accent: 'oklch(78% 0.11 70)', 'accent-soft': 'oklch(33% 0.05 55)', 'accent-ink': 'oklch(18% 0.02 50)', focus: 'oklch(80% 0.11 70)', danger: 'oklch(70% 0.15 28)', border: 'oklch(32% 0.03 52)', shadow: 'none', overlay: 'oklch(7% 0.015 50 / 0.7)' },
+    shape: shape('16px', '999px', '"Figtree",ui-sans-serif,system-ui,sans-serif', '.5'),
+    skin: { [times]: 'font-family:"Roboto Slab","Rockwell",ui-serif,serif;font-weight:600;font-variant-numeric:tabular-nums', '.dr-slot-label': 'font-weight:700' },
+  },
+  {
+    id: 'candy', title: 'Candy',
+    description: 'Pastel bubblegum, chunky rounded type, pill everything, a soft offset shadow.',
+    light: { bg: 'oklch(96.5% 0.025 330)', surface: 'oklch(99% 0.01 330)', 'surface-soft': 'oklch(94% 0.04 300)', ink: 'oklch(30% 0.08 300)', muted: 'oklch(52% 0.07 310)', now: 'oklch(62% 0.2 0)', accent: 'oklch(62% 0.2 0)', 'accent-soft': 'oklch(90% 0.06 350)', 'accent-ink': 'oklch(99% 0.01 330)', focus: 'oklch(55% 0.2 300)', danger: 'oklch(55% 0.2 25)', border: 'oklch(85% 0.06 310)', shadow: '4px 4px 0 oklch(85% 0.08 300)', overlay: 'oklch(30% 0.08 300 / 0.35)' },
+    dark: { bg: 'oklch(20% 0.05 300)', surface: 'oklch(25% 0.06 300)', 'surface-soft': 'oklch(30% 0.07 305)', ink: 'oklch(96% 0.03 330)', muted: 'oklch(78% 0.06 320)', now: 'oklch(78% 0.15 0)', accent: 'oklch(78% 0.15 0)', 'accent-soft': 'oklch(38% 0.1 340)', 'accent-ink': 'oklch(20% 0.05 300)', focus: 'oklch(82% 0.12 300)', danger: 'oklch(76% 0.15 25)', border: 'oklch(40% 0.08 305)', shadow: '4px 4px 0 oklch(14% 0.04 300)', overlay: 'oklch(8% 0.03 300 / 0.7)' },
+    shape: shape('26px', '999px', '"Nunito","Varela Round",ui-rounded,ui-sans-serif,system-ui,sans-serif', '.65'),
+    skin: { '.dr-slot-label': 'font-weight:900', '.dr-slot': 'border-width:2px' },
+  },
+  {
+    id: 'contrast', title: 'Contrast',
+    description: 'Maximum legibility: pure black on white (or the reverse), thick borders, a yellow focus ring, large type.',
+    light: { bg: '#ffffff', surface: '#ffffff', 'surface-soft': '#f0f0f0', ink: '#000000', muted: '#2b2b2b', now: '#0040ff', accent: '#000000', 'accent-soft': '#ffe600', 'accent-ink': '#ffffff', focus: '#0040ff', danger: '#b00000', border: '#000000', shadow: 'none', overlay: 'rgba(0,0,0,.7)' },
+    dark: { bg: '#000000', surface: '#000000', 'surface-soft': '#1a1a1a', ink: '#ffffff', muted: '#e0e0e0', now: '#ffe600', accent: '#ffffff', 'accent-soft': '#333300', 'accent-ink': '#000000', focus: '#ffe600', danger: '#ff6b6b', border: '#ffffff', shadow: 'none', overlay: 'rgba(0,0,0,.85)' },
+    shape: shape('8px', '8px', '"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif', '.9'),
+    skin: {
+      '': 'font-size:1.08em',
+      '.dr-slot,.dr-button,.dr-preset,.dr-week-tab,.dr-input': 'border-width:2px',
+      '.dr-slot-label': 'font-weight:800',
+      '.dr-slot-time,.dr-slot-summary': 'color:var(--x-ink);font-weight:700',
+      ':focus-visible': 'outline:3px solid var(--x-focus)!important;outline-offset:2px',
+    },
+  },
+  {
+    id: 'eink', title: 'E-ink',
+    description: 'Monochrome for e-paper wall panels: grey levels only, hatched off slots, no shadows, no motion.',
+    light: { bg: '#f4f4f1', surface: '#f4f4f1', 'surface-soft': '#e6e6e2', ink: '#111111', muted: '#4a4a4a', now: '#111111', accent: '#111111', 'accent-soft': '#d4d4d0', 'accent-ink': '#f4f4f1', focus: '#111111', danger: '#111111', border: '#111111', shadow: 'none', overlay: 'rgba(17,17,17,.5)' },
+    shape: shape('4px', '4px', '"IBM Plex Sans",ui-sans-serif,system-ui,sans-serif', '.3'),
+    skin: {
+      '': '--x-dur:0s;filter:grayscale(1)',
+      '.dr-slot-label': 'font-weight:700',
+      [times]: `font-family:${mono('IBM Plex Mono')};font-variant-numeric:tabular-nums`,
     },
   },
 ];

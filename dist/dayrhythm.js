@@ -1101,6 +1101,7 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-week-tab{flex:1 0 auto;min-width:var(--x-tap);min-height:var(--x-tap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;position:relative}
 .dr-week-tab-preview{align-self:stretch;height:.3rem;min-width:1.4rem}
 @container dr (max-width:420px){.dr-tab-long{display:none}}
+@container dr (max-width:560px){.dr-week-bar{flex-wrap:wrap}.dr-week-tablist{flex-basis:100%;order:-1;gap:.25rem}.dr-week-tab{flex:1 1 0;min-width:0;padding-inline:0}.dr-week-copy{margin-inline-start:auto}}
 @container dr (min-width:421px){.dr-tab-short{display:none}}
 .dr-spectrum{display:flex;height:var(--x-spectrum-h);overflow:hidden}
 .dr-spectrum-segment{flex:0 1 0;min-width:0}
@@ -1250,7 +1251,10 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 .dr-slot-content{gap:.3rem;padding:.7rem}
 .dr-slot-time{font-variant-numeric:tabular-nums;font-size:.75em;font-weight:500;color:var(--x-muted);white-space:nowrap}
 .dr-slot-label{font-size:.85em;font-weight:600}
-.dr-track[data-orient=horizontal] :is(.dr-slot-label,.dr-slot-model-name){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-track[data-orient=horizontal] :is(.dr-slot-label,.dr-slot-model-name,.dr-slot-summary){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-track[data-orient=horizontal] .dr-slot{container:drslot/inline-size}
+@container drslot (max-width:4.5rem){.dr-slot-content{writing-mode:vertical-rl;transform:rotate(180deg);flex-direction:row;justify-content:flex-end;align-items:center;padding:.7rem 0}.dr-slot-model{flex-direction:row;padding:.25rem 0}.dr-slot-icon{transform:rotate(180deg)}.dr-slot-model-name{display:none}:is(.dr-slot-label,.dr-slot-summary,.dr-slot-time){max-width:none;min-inline-size:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@container drslot (max-width:1.75rem){.dr-slot-icon,.dr-slot-summary{display:none}.dr-slot-content{font-size:.85em}}
 .dr-track[data-orient=vertical] .dr-slot-time{min-width:3.6rem}
 .dr-track[data-orient=vertical]{container-type:inline-size}
 .dr-track[data-orient=vertical] .dr-slot-label{flex:1 1 auto;min-width:6ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1304,7 +1308,7 @@ var P = {
   organic: {
     light: { bg: "#edf6f2", surface: "#fbfefb", "surface-soft": "#e2f0e9", ink: "#163e38", muted: "#57716b", accent: "#146b59", "accent-soft": "#d3ebe0", "accent-ink": "#ffffff", focus: "#146b59", danger: "#a3372a", border: "#cbded4", shadow: "0 12px 40px rgb(30 74 55 / 5%)", overlay: "#0a292566" },
     dark: { bg: "#102824", surface: "#193730", "surface-soft": "#23453c", ink: "#edf7ef", muted: "#b0c8bb", accent: "#a6dfc5", "accent-soft": "#2c5548", "accent-ink": "#0e2a24", focus: "#a6dfc5", danger: "#ff9d8f", border: "#38574b", shadow: "0 12px 40px rgb(0 16 12 / 14%)", overlay: "#02100dbb" },
-    shape: { "radius-panel": "28px 28px 12px 28px", "radius-dialog": "36px 36px 36px 12px", "radius-card": "20px", "radius-card-h": "26px 26px 14px 14px", "radius-chip": "999px", "radius-input": "1rem", "radius-button": "999px", "radius-spectrum": "100% 40% 70% 30% / 30% 60% 40% 60%", "radius-tab": "999px", font: '"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif', "tint-opacity": ".25" }
+    shape: { "radius-panel": "28px 28px 12px 28px", "radius-dialog": "36px 36px 36px 12px", "radius-card": "20px", "radius-card-h": "26px 26px 14px 14px", "radius-chip": "999px", "radius-input": "1rem", "radius-button": "999px", "radius-spectrum": "1rem", "radius-tab": "999px", font: '"Segoe UI Variable","Segoe UI",Roboto,system-ui,sans-serif', "tint-opacity": ".25" }
   },
   neutral: {
     light: { bg: "#f8fafc", surface: "#ffffff", "surface-soft": "#f1f5f9", ink: "#0f172a", muted: "#475569", accent: "#2563eb", "accent-soft": "#dbeafe", "accent-ink": "#ffffff", focus: "#2563eb", danger: "#b91c1c", border: "#d5dbe4", shadow: "none", overlay: "#0f172a66" },
@@ -1360,7 +1364,7 @@ var dialCSS = `
 .dr-dial-tick{stroke:var(--x-muted,var(--dr-muted,currentColor));stroke-width:1;opacity:.65;vector-effect:non-scaling-stroke;}
 .dr-dial-tick-minor,.dr-dial-guide{display:none;}
 .dr-dial-guide{stroke:currentColor;stroke-width:1;opacity:.3;pointer-events:none;vector-effect:non-scaling-stroke;}
-.dr-dial-tick-label{fill:var(--x-muted,var(--dr-muted,currentColor));font:600 5px var(--x-font,system-ui,sans-serif);text-anchor:middle;dominant-baseline:middle;}
+.dr-dial-tick-label{fill:var(--x-muted,var(--dr-muted,currentColor));font:600 6px var(--x-font,system-ui,sans-serif);text-anchor:middle;dominant-baseline:middle;}
 .dr-dial-now{stroke:var(--x-now,var(--dr-now,#d97761));stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;}
 .dr-dial-hub{display:none;fill:var(--x-surface,var(--dr-surface,transparent));stroke:var(--x-now,var(--dr-now,#d97761));stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none;}
 .dr-dial-handle{fill:var(--x-accent,var(--dr-accent,currentColor));stroke:var(--x-surface,var(--dr-surface,Canvas));stroke-width:2;vector-effect:non-scaling-stroke;cursor:grab;outline:none;transition:transform var(--x-dur,.12s),opacity var(--x-dur,.12s);}
@@ -1433,451 +1437,6 @@ function axisFraction(layout, m) {
     total += p.dur;
   }
   return (before + at.frac * at.piece.dur) / total;
-}
-
-// src/ui/drag.js
-function attachDrag(el) {
-  const wrap = el._$.trackwrap;
-  wrap.addEventListener("pointerdown", (e) => onDown(el, e));
-  wrap.addEventListener("keydown", (e) => onKey(el, e));
-  wrap.addEventListener("touchmove", (e) => {
-    if (el._drag && el._drag.held && e.cancelable) e.preventDefault();
-  }, { passive: false });
-}
-var handleOf = (e) => e.target.closest ? e.target.closest("[data-handle]") : null;
-function setFlex(node, dur) {
-  if (!node) return;
-  node.style.flex = `${Math.max(0, dur)} 1 0`;
-  if (dur <= 0) node.dataset.zero = "";
-  else delete node.dataset.zero;
-}
-function trackCtx(el, h) {
-  const track = h.parentElement;
-  const rowDay = track && track.dataset.rowDay;
-  if (rowDay && el._rows && el._rows.has(rowDay)) return { day: rowDay, track, ...el._rows.get(rowDay) };
-  return { day: el.weekMode ? el._sel : null, track: el._$.track, layout: el._layout, pieceEls: el._pieceEls, segEls: el._segEls };
-}
-function shift(el, slots, id, minutes, cyclic) {
-  const o = { snap: el._snap, minGap: el._minGap, cyclic };
-  return el.cfg.push === false ? moveBoundary(slots, id, minutes, o) : pushBoundary(slots, id, minutes, o);
-}
-function onDown(el, e) {
-  const h = handleOf(e);
-  if (!h || h.hasAttribute("data-alias") || "dial" in h.dataset || e.button && e.button > 0 || el._drag || el._hold) return;
-  const hold = +el.cfg.touchHold;
-  const vertical = h.parentElement && h.parentElement.dataset.orient === "vertical";
-  const grip = e.target.closest && e.target.closest(".dr-handle-grip");
-  if (e.pointerType !== "touch" || !vertical || grip || !(hold > 0)) {
-    startDrag(el, e, h);
-    return;
-  }
-  const at = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {
-  } };
-  const stop = () => {
-    clearTimeout(timer);
-    h.removeEventListener("pointermove", move);
-    h.removeEventListener("pointerup", stop);
-    h.removeEventListener("pointercancel", stop);
-    el._hold = null;
-  };
-  const move = (ev) => {
-    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 10) stop();
-    else {
-      at.clientX = ev.clientX;
-      at.clientY = ev.clientY;
-    }
-  };
-  const timer = setTimeout(() => {
-    stop();
-    if (h.isConnected && !el._drag) {
-      startDrag(el, at, h);
-      if (el._drag) el._drag.held = true;
-    }
-  }, hold);
-  el._hold = stop;
-  h.addEventListener("pointermove", move);
-  h.addEventListener("pointerup", stop);
-  h.addEventListener("pointercancel", stop);
-}
-function startDrag(el, e, h) {
-  const id = h.dataset.slotId;
-  const weekly = el.weekMode;
-  const ctx = trackCtx(el, h);
-  const slots = sortSlots(el._slotsOf(ctx.day));
-  const idx = slots.findIndex((s) => s.id === id);
-  if (idx < 0) return;
-  e.preventDefault();
-  const track = ctx.track;
-  const frozen = !weekly && idx === 0 && el.cfg.origin !== "midnight";
-  let handle = h;
-  if (frozen) {
-    el._frozen = true;
-    el._renderTrack({ frozen: true });
-    ctx.layout = el._layout;
-    ctx.pieceEls = el._pieceEls;
-    ctx.segEls = el._segEls;
-    handle = track.querySelector(`[data-handle][data-slot-id="${CSS.escape(id)}"]:not([data-alias])`) || h;
-  }
-  const horiz = track.dataset.orient === "horizontal";
-  const carry = ctx.layout.pieces.find((p) => p.kind === "carry");
-  const keys = ctx.layout.pieces.map((p) => p.key);
-  const st = {
-    id,
-    weekly,
-    day: ctx.day,
-    ctx,
-    slots0: slots,
-    base: el._value,
-    frozen,
-    handle,
-    horiz,
-    keys,
-    opts: weekly ? { cyclic: false, carry: carry && carry.slot } : { cyclic: true, origin: el.cfg.origin === "midnight" ? "midnight" : "first" },
-    origin: ctx.layout.origin,
-    pos: horiz ? e.clientX : e.clientY,
-    startMin: parseTime(slots[idx].time),
-    cur: parseTime(slots[idx].time),
-    raf: 0,
-    durs: new Map(ctx.layout.pieces.map((p) => [p.key, p.dur])),
-    alias: frozen ? track.querySelector("[data-handle][data-alias]") : null,
-    last: null
-  };
-  measure(st);
-  st.grab = st.pos - edgePixel(st, st.durs, "main:" + id);
-  el._drag = st;
-  el._liveBase = el._value;
-  el._$.root.dataset.dragging = "";
-  handle.dataset.dragging = "";
-  try {
-    handle.setPointerCapture(e.pointerId);
-  } catch (err) {
-  }
-  const move = (ev) => {
-    st.pos = horiz ? ev.clientX : ev.clientY;
-    if (!st.raf) st.raf = requestAnimationFrame(() => frame(el, st));
-  };
-  const up = (ev) => end(ev.type === "pointercancel");
-  const end = (cancel) => {
-    handle.removeEventListener("pointermove", move);
-    handle.removeEventListener("pointerup", up);
-    handle.removeEventListener("pointercancel", up);
-    handle.removeEventListener("lostpointercapture", lost);
-    finish(el, st, cancel);
-  };
-  const lost = () => {
-    if (el._drag === st) end(false);
-  };
-  handle.addEventListener("pointermove", move);
-  handle.addEventListener("pointerup", up);
-  handle.addEventListener("pointercancel", up);
-  handle.addEventListener("lostpointercapture", lost);
-}
-var sizeOf = (st, r) => st.horiz ? r.width : r.height;
-var startOf = (st, r) => st.horiz ? r.left : r.top;
-function measure(st) {
-  const r = st.ctx.track.getBoundingClientRect();
-  st.t0 = startOf(st, r);
-  st.size = sizeOf(st, r);
-}
-var totalOf = (st, durs) => st.keys.reduce((s, k) => s + Math.max(0, durs.get(k) || 0), 0);
-function edgePixel(st, durs, key) {
-  let before = 0;
-  for (const k of st.keys) {
-    if (k === key) break;
-    before += Math.max(0, durs.get(k) || 0);
-  }
-  const total = totalOf(st, durs);
-  return st.t0 + (total ? st.size * before / total : 0);
-}
-function candidate(el, st, a) {
-  let target = st.origin + a;
-  if (st.frozen && target >= 1440) target -= 1440;
-  const r = shift(el, st.slots0, st.id, target, !st.weekly);
-  const durs = st.frozen ? frozenDurs(st, r.slots, r.minutes) : new Map(buildLayout(r.slots, st.opts).pieces.map((p) => [p.key, p.dur]));
-  const key = st.frozen && r.minutes < st.origin ? "tail-end" : "main:" + st.id;
-  return { r, durs, px: edgePixel(st, durs, key) };
-}
-function solve(el, st) {
-  const goal = st.pos - st.grab;
-  let lo = 0, hi = 1440, best = candidate(el, st, lo), bestErr = Math.abs(best.px - goal);
-  for (let i = 0; i < 16 && hi - lo > 0.5; i++) {
-    const mid = (lo + hi) / 2, c = candidate(el, st, mid), err = Math.abs(c.px - goal);
-    if (err < bestErr) {
-      best = c;
-      bestErr = err;
-    }
-    if (c.px < goal) lo = mid;
-    else hi = mid;
-  }
-  const end = candidate(el, st, hi);
-  if (Math.abs(end.px - goal) < bestErr) best = end;
-  return best;
-}
-function frozenDurs(st, slots, v) {
-  const O = st.origin;
-  const keys = ["tail", ...slots.map((s) => "main:" + s.id), "tail-end"];
-  const at = [0, v >= O ? v - O : 0, ...slots.slice(1).map((s) => parseTime(s.time) - O), v < O ? v - O + 1440 : 1440, 1440];
-  return new Map(keys.map((k, i) => [k, at[i + 1] - at[i]]));
-}
-function frame(el, st) {
-  st.raf = 0;
-  if (el._drag !== st) return;
-  const cyclic = !st.weekly;
-  const { r, durs } = solve(el, st);
-  if (r.minutes === st.cur && st.last) return;
-  st.cur = r.minutes;
-  st.last = r.slots;
-  const time = el.fmt(r.minutes);
-  st.durs = durs;
-  for (const [k, v] of durs) {
-    setFlex(st.ctx.pieceEls.get(k), v);
-    setFlex(st.ctx.segEls && st.ctx.segEls.get(k), v);
-  }
-  const ranges = slotRanges(r.slots, { cyclic });
-  for (const rg of ranges) {
-    const card = st.ctx.pieceEls.get("main:" + rg.slot.id);
-    if (!card) continue;
-    for (const n of card.querySelectorAll('[data-dr="time"],[data-dr="start"]')) n.textContent = el.fmt(rg.start);
-    for (const n of card.querySelectorAll('[data-dr="end"]')) n.textContent = el.fmt(rg.end % 1440);
-    const h = st.ctx.track.querySelector(`[data-handle][data-slot-id="${CSS.escape(rg.slot.id)}"]:not([data-alias])`);
-    if (h) {
-      h.setAttribute("aria-valuenow", rg.start);
-      h.setAttribute("aria-valuetext", el.fmt(rg.start));
-    }
-  }
-  if (st.frozen) {
-    const early = r.minutes < st.origin;
-    if (early) st.handle.dataset.hide = "";
-    else delete st.handle.dataset.hide;
-    if (st.alias) {
-      if (early) st.alias.dataset.dragging = "";
-      else delete st.alias.dataset.dragging;
-    }
-    const b = early ? st.alias : st.handle;
-    const bub = b && b.querySelector(".dr-handle-time");
-    if (bub) bub.textContent = time;
-  } else {
-    const bub = st.handle.querySelector(".dr-handle-time");
-    if (bub) bub.textContent = time;
-  }
-  el._live(el._withDay(st.day, r.slots), { source: "drag", id: st.id, ...st.day ? { day: st.day } : {} });
-}
-function finish(el, st, cancel) {
-  if (el._drag !== st) return;
-  if (st.raf) {
-    cancelAnimationFrame(st.raf);
-    st.raf = 0;
-  }
-  delete el._$.root.dataset.dragging;
-  el._drag = null;
-  el._frozen = false;
-  el._liveBase = null;
-  el._value = st.base;
-  el._syncForm();
-  if (st.day && el._sel !== st.day) el.selectDay(st.day);
-  if (cancel || st.cur === st.startMin) {
-    el._schedule("data");
-    return;
-  }
-  const cyclic = !st.weekly;
-  const ok = el._edit(st.day, (slots) => ({ slots: shift(el, slots, st.id, st.cur, cyclic).slots }), { source: "drag", id: st.id });
-  if (ok) {
-    const s = el._locate(st.id);
-    el._say(el.t("moved", { name: s && s.slot.label ? s.slot.label : el.t("slotDefault", { n: st.slots0.findIndex((x) => x.id === st.id) + 1 }), time: el.fmt(st.cur) }));
-  } else el._schedule("data");
-}
-function onKey(el, e) {
-  const h = handleOf(e);
-  if (!h || h.hasAttribute("data-alias")) return;
-  const snap = el._snap;
-  const id = h.dataset.slotId;
-  const weekly = el.weekMode;
-  const { day } = trackCtx(el, h);
-  const slots = sortSlots(el._slotsOf(day));
-  const s = slots.find((x) => x.id === id);
-  if (!s) return;
-  const cur = parseTime(s.time);
-  const cyclic = !weekly;
-  const b = boundaryBounds(slots, id, { minGap: el._minGap, cyclic });
-  const big = e.shiftKey ? 60 : snap;
-  let target = null;
-  switch (e.key) {
-    case "ArrowLeft":
-    case "ArrowDown":
-      target = cur - big;
-      break;
-    case "ArrowRight":
-    case "ArrowUp":
-      target = cur + big;
-      break;
-    case "PageUp":
-      target = cur + 60;
-      break;
-    case "PageDown":
-      target = cur - 60;
-      break;
-    case "Home":
-      target = b.lo;
-      break;
-    case "End":
-      target = b.hi;
-      break;
-    default:
-      return;
-  }
-  e.preventDefault();
-  const r = shift(el, slots, id, target, cyclic);
-  if (r.minutes === cur) {
-    el._refuse("min-gap", id);
-    return;
-  }
-  el._focusHandle = id;
-  if (day && el._sel !== day) el.selectDay(day);
-  const ok = el._edit(day, (list) => ({ slots: shift(el, list, id, r.minutes, cyclic).slots }), { source: "keyboard", id });
-  if (ok) {
-    const now = Date.now();
-    if (!el._lastMoveSay || now - el._lastMoveSay > 400) {
-      el._lastMoveSay = now;
-      el._say(el.t("moved", { name: s.label || el.t("slotDefault", { n: slots.indexOf(s) + 1 }), time: formatTime(r.minutes, { format: el.cfg.timeFormat }) }));
-    }
-  }
-}
-
-// src/ui/render/credits.js
-var REPO = "https://github.com/MadeinTaly/dayrhythm";
-var DONATE = "https://gt.1471995.xyz";
-function creditsEl(el) {
-  const mode = el.creditsMode;
-  if (mode === "off") return null;
-  const c = el._mk("div", "credits");
-  const a = el._mk("a", "credits-link", { text: el.t("credits"), attrs: { href: REPO, target: "_blank", rel: "noopener" } });
-  c.append(a);
-  if (mode === "support") c.append(el._mk("a", "credits-donate", { text: el.t("donate"), attrs: { href: DONATE, target: "_blank", rel: "noopener" } }));
-  return c;
-}
-
-// src/ui/render/root.js
-var CSS2 = structureCSS + baseCSS + themeCSS + dialCSS;
-var sheet = null;
-var uidCounter = 0;
-function docStyle() {
-  if (document.head.querySelector("style[data-dayrhythm]")) return;
-  const s = document.createElement("style");
-  s.setAttribute("data-dayrhythm", "");
-  s.textContent = `@layer theme, base, dayrhythm, components, utilities;
-@layer dayrhythm{${CSS2}}`;
-  document.head.prepend(s);
-}
-function adoptDocSheets(el, sr) {
-  const build = () => {
-    const out = [];
-    for (const ss of document.styleSheets) {
-      try {
-        const css = [...ss.cssRules].map((r) => r.cssText).join("\n");
-        const cs = new CSSStyleSheet();
-        cs.replaceSync(css);
-        out.push(cs);
-      } catch (e) {
-        if (!el._warned.has("xs")) {
-          el._warned.add("xs");
-          console.warn("[dayrhythm] inherit-styles: skipped a cross-origin or unreadable stylesheet");
-        }
-      }
-    }
-    sr.adoptedStyleSheets = [sheet, ...out];
-  };
-  build();
-  if (el._mo) el._mo.disconnect();
-  el._mo = new MutationObserver(build);
-  el._mo.observe(document.head, { childList: true, subtree: true, characterData: true });
-}
-function attachStyles(el) {
-  const cfg = el.cfg;
-  if (!el._renderMode) el._renderMode = cfg.render === "light" ? "light" : "shadow";
-  if (!el._uid) el._uid = "dr" + ++uidCounter;
-  if (el._renderMode === "light") {
-    docStyle();
-    el.setAttribute("data-dr-uid", el._uid);
-    return el;
-  }
-  const sr = el.shadowRoot || el.attachShadow({ mode: "open" });
-  if (!el._sheetDone) {
-    el._sheetDone = true;
-    if (typeof CSSStyleSheet !== "undefined" && "adoptedStyleSheets" in sr) {
-      if (!sheet) {
-        sheet = new CSSStyleSheet();
-        sheet.replaceSync(CSS2);
-      }
-      sr.adoptedStyleSheets = [sheet];
-    } else {
-      const s = document.createElement("style");
-      s.textContent = CSS2;
-      sr.append(s);
-    }
-  }
-  if (cfg.inheritStyles && "adoptedStyleSheets" in sr) adoptDocSheets(el, sr);
-  return sr;
-}
-function region(el, name, main) {
-  const r = el._mk(el._renderMode === "light" ? "div" : "slot", main);
-  if (el._renderMode === "light") {
-    r.classList.add("dr-region");
-    for (const n of el._slotted[name] || []) r.append(n);
-  } else r.setAttribute("name", name);
-  return r;
-}
-function themeStyles(el, root, theme) {
-  if (!theme.def) return;
-  const s = document.createElement("style");
-  const css = themeRules(theme.id, theme.def);
-  s.textContent = el._renderMode === "light" ? `@layer dayrhythm{${css}}` : css;
-  root.append(s);
-}
-function userStyles(el, root) {
-  const css = el.cfg.styles;
-  if (!css) return;
-  const s = document.createElement("style");
-  s.textContent = el._renderMode === "light" ? `@layer components{[data-dr-uid="${el._uid}"] .dr-root{${css}}}` : css;
-  root.append(s);
-}
-function buildRoot(el) {
-  const cfg = el.cfg;
-  const host = attachStyles(el);
-  const $ = el._$ = {};
-  const root = el._mk("div", "root");
-  $.root = root;
-  root.setAttribute("role", "group");
-  root.setAttribute("aria-label", el.t(el.weekMode ? "titleWeek" : "title"));
-  const theme = resolveTheme(cfg.theme);
-  root.dataset.theme = theme.id;
-  root.dataset.scheme = ["light", "dark"].includes(cfg.colorScheme) ? cfg.colorScheme : "auto";
-  if (cfg.disabled) {
-    root.dataset.disabled = "";
-    root.inert = true;
-  }
-  if (cfg.readonly) root.dataset.readonly = "";
-  for (const ev of ["input", "change"]) root.addEventListener(ev, (e) => {
-    if (!(e instanceof CustomEvent)) e.stopPropagation();
-  });
-  $.header = region(el, "header", "header");
-  $.weekTop = el._mk("div", "week-bar-slot");
-  $.presets = el._mk("div", "presets");
-  $.toolbar = el._mk("div", "toolbar");
-  $.spectrum = el._mk("div", "spectrum", { attrs: { role: "img", "aria-label": el.t("spectrumAria") } });
-  $.trackwrap = el._mk("div", "track-wrap");
-  $.track = el._mk("div", "track", { attrs: { role: "list" } });
-  $.footer = region(el, "footer", "footer");
-  $.weekBottom = el._mk("div", "week-bar-slot");
-  $.live = el._mk("div", "sr", { attrs: { role: "status", "aria-live": "polite" } });
-  $.dialog = el._mk("dialog", "dialog");
-  attachDrag(el);
-  const credits = creditsEl(el);
-  root.append($.header, $.weekTop, $.presets, $.toolbar, $.spectrum, $.trackwrap, $.footer, $.weekBottom, ...credits ? [credits] : [], $.live, $.dialog);
-  themeStyles(el, root, theme);
-  userStyles(el, root);
-  if (el._root && el._root.parentNode) el._root.remove();
-  el._root = root;
-  host.append(root);
 }
 
 // src/ui/fields.js
@@ -2058,7 +1617,7 @@ function openEditor(el, id) {
     const l = el._locate(id);
     if (!s) return "";
     const idx = el._slotsOf(l.day).findIndex((x) => x.id === id);
-    return s.label || t("slotDefault", { n: idx + 1 });
+    return nameOf(el, s, idx);
   };
   closeDialog(el, true);
   el._editing = id;
@@ -2101,7 +1660,7 @@ function openEditor(el, id) {
     }
     if (cfg.rename) {
       const lab = el._mk("label", "label", { text: t("slotName") });
-      const inp = el._mk("input", "input", { generic: ["input"], attrs: { type: "text", maxlength: cfg.labelMax || 40, placeholder: t("slotDefault", { n: el._slotsOf(el._locate(id).day).findIndex((x) => x.id === id) + 1 }) } });
+      const inp = el._mk("input", "input", { generic: ["input"], attrs: { type: "text", maxlength: cfg.labelMax || 40, placeholder: el.label(el.modelOf(s0.model), s0.model) } });
       inp.value = s0.label || "";
       inp.disabled = isLocked(s0, "label");
       inp.oninput = () => sess.input({ label: inp.value });
@@ -2380,164 +1939,6 @@ function weekBar(el) {
   return bar;
 }
 
-// src/ui/render/days.js
-function renderPresets(el) {
-  const box = el._$.presets;
-  box.replaceChildren();
-  const cfg = el.cfg;
-  const showP = cfg.showPresets && (cfg.presets || []).length > 0 && !cfg.readonly;
-  const showD = el.hasDaysArea && !cfg.readonly;
-  box.hidden = !(showP || showD);
-  if (box.hidden) return;
-  const t = el.t;
-  if (showP) {
-    box.append(el._mk("div", "presets-label", { text: t("presetsLabel") }));
-    const groups = /* @__PURE__ */ new Map();
-    for (const p of cfg.presets) {
-      const g = p.group || "";
-      if (!groups.has(g)) groups.set(g, []);
-      groups.get(g).push(p);
-    }
-    for (const [g, list] of groups) {
-      const row = el._mk("div", "presets-group");
-      row.style.cssText = "display:flex;flex-wrap:wrap;gap:var(--x-gap);align-items:center";
-      if (g) row.append(el._mk("span", "presets-label", { text: t.has("group." + g) ? t("group." + g) : g }));
-      for (const p of list) row.append(presetChip(el, p));
-      box.append(row);
-    }
-  }
-  if (showD) {
-    box.append(el._mk("div", "presets-label", { text: t("daysLabel") }));
-    const row = el._mk("div", "presets-group");
-    row.style.cssText = "display:flex;flex-wrap:wrap;gap:var(--x-gap);align-items:center";
-    for (const d of el._days) row.append(dayChip(el, d));
-    if (!el._days.length) row.append(el._mk("span", "presets-label", { text: "-" }));
-    box.append(row);
-  }
-}
-function presetChip(el, p) {
-  const busy = el._busy && el._busy.has(p.id);
-  const b = el._mk("button", "preset", { states: busy ? ["preset-busy"] : [], attrs: { "aria-busy": busy ? "true" : "false", "data-preset": p.id } });
-  const custom = el._renderer("preset", { preset: p, busy: !!busy });
-  if (!applyRendered(b, custom)) {
-    if (p.icon) {
-      const i = el._mk("span", "model-icon");
-      fillIcon(i, p.icon);
-      b.append(i);
-    }
-    b.append(document.createTextNode(el.t.has("preset." + p.id) ? el.t("preset." + p.id) : p.label || p.id));
-  }
-  b.onclick = () => applyPreset(el, p);
-  return b;
-}
-function dayChip(el, d) {
-  const wrap = el._mk("span", "preset-row");
-  wrap.style.cssText = "display:inline-flex;gap:.2rem;align-items:center;flex-wrap:wrap";
-  if (el._confirmDel === d.id) {
-    wrap.append(el._mk("span", "error", { text: el.t("deleteDayConfirm", { name: d.name }) }));
-    const yes = el._mk("button", "button", { generic: ["button", "button-danger"], text: el.t("confirm") });
-    const no = el._mk("button", "button", { generic: ["button"], text: el.t("cancel") });
-    yes.onclick = () => {
-      el._confirmDel = null;
-      el._deleteDay(d);
-    };
-    no.onclick = () => {
-      el._confirmDel = null;
-      el._schedule("data");
-    };
-    wrap.append(yes, no);
-    queueMicrotask(() => no.focus());
-    return wrap;
-  }
-  const b = el._mk("button", "preset", { attrs: { "data-day-id": d.id } });
-  b.textContent = d.name;
-  b.onclick = () => applySlots(el, "day", d.id, d.slots);
-  const x = el._mk("button", "preset-delete", { attrs: { "aria-label": `${el.t("deleteDay")}: ${d.name}` }, text: "\xD7" });
-  x.onclick = () => {
-    el._confirmDel = d.id;
-    el._schedule("data");
-  };
-  wrap.append(b, x);
-  return wrap;
-}
-async function applyPreset(el, p) {
-  el._busy = el._busy || /* @__PURE__ */ new Set();
-  if (el._busy.has(p.id)) return;
-  el._busy.add(p.id);
-  renderPresets(el);
-  let slots;
-  try {
-    if (typeof p.slots === "function") slots = await p.slots();
-    else if (Array.isArray(p.slots)) slots = p.slots;
-    else if (p.slotsUrl) {
-      const r = await fetch(p.slotsUrl);
-      if (!r.ok) throw new Error(r.statusText || `HTTP ${r.status}`);
-      slots = await r.json();
-    } else slots = [];
-  } catch (error) {
-    el._fire("error", { source: "preset", error });
-    el._say(el.t("presetFailed"));
-    slots = null;
-  }
-  el._busy.delete(p.id);
-  renderPresets(el);
-  if (slots) applySlots(el, "preset", p.id, slots);
-}
-function applySlots(el, kind, id, slots) {
-  const weekly = el.weekMode;
-  const ev = el._fire("dayselect", { kind, id, slots: clone(slots), ...weekly ? { day: el._sel } : {} }, true);
-  if (ev.defaultPrevented) return;
-  if (weekly && kind === "day" && el.cfg.linkDays) {
-    el.assignDay(el._sel, { ref: id });
-    return;
-  }
-  const fresh = (slots || []).filter((s) => s && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)).map((s) => {
-    const n = { ...clone(s), id: genId() };
-    const rv = resolveValues(n, el.models);
-    if (rv) n.values = rv;
-    return n;
-  });
-  el._edit(weekly ? el._sel : null, () => ({ slots: normalizeDay(fresh) }), { source: kind });
-}
-
-// src/ui/render/toolbar.js
-function renderToolbar(el) {
-  const box = el._$.toolbar;
-  box.replaceChildren();
-  const cfg = el.cfg, t = el.t;
-  const main = el._mk("div", "toolbar-main");
-  if (!cfg.readonly) {
-    if (cfg.add) {
-      const b = el._mk("button", "add", { generic: ["button"], text: "+ " + t("add") });
-      b.disabled = el._badWeek;
-      b.onclick = () => {
-        const s = el.addSlot();
-        if (s) queueMicrotask(() => el.focusSlot(s.id));
-      };
-      main.append(b);
-    }
-    if (el.weekRows && cfg.weekCopy) {
-      const b = el._mk("button", "week-copy", { generic: ["button"], text: t("copyDayTo") });
-      b.onclick = () => openCopy(el);
-      main.append(b);
-    }
-    if (el.weekRows) main.prepend(el._mk("span", "toolbar-day", { text: el.dayName(el._sel) }));
-    if (cfg.randomize) {
-      const b = el._mk("button", "randomize", { generic: ["button"], text: t("randomize") });
-      b.onclick = () => el.randomize();
-      main.append(b);
-    }
-    if (el.hasDaysArea) {
-      const b = el._mk("button", "preset-save", { generic: ["button"], text: t("saveDay") });
-      b.onclick = () => openSaveDay(el);
-      main.append(b);
-    }
-  }
-  box.append(main, region(el, "toolbar", "toolbar-extra"));
-  box.hidden = !cfg.add && !cfg.randomize && !el.hasDaysArea && !(el.weekRows && cfg.weekCopy) && !(el._slotted.toolbar || []).length;
-  if (cfg.readonly && !(el._slotted.toolbar || []).length) box.hidden = true;
-}
-
 // src/ui/dial-geometry.js
 var TAU = Math.PI * 2;
 var xy = (p) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
@@ -2602,7 +2003,7 @@ function renderDial(el) {
   const box = el._mk("div", "dial");
   $.trackwrap.replaceChildren(box);
   ringRadii(box);
-  const root = svg("svg", "dial-svg", { viewBox: "0 0 200 200", role: "group", "aria-label": el.t(weekly ? "titleWeek" : "title") });
+  const root = svg("svg", "dial-svg", { viewBox: "-14 -14 228 228", role: "group", "aria-label": el.t(weekly ? "titleWeek" : "title") });
   root.append(svg("circle", "dial-ring", { cx: 100, cy: 100, r: (RI + RO) / 2, fill: "none", "stroke-width": RO - RI }));
   const defs = svg("defs"), arcs = svg("g"), knobs = svg("g");
   el._dialUid = el._dialUid || ++uid;
@@ -2661,7 +2062,7 @@ function renderDial(el) {
       knobs.append(k);
     });
   }
-  root.addEventListener("pointerdown", (e) => onDown2(el, e));
+  root.addEventListener("pointerdown", (e) => onDown(el, e));
   root.addEventListener("click", (e) => {
     const a = e.target.closest("[data-open]");
     if (a && !el.cfg.readonly) openEditor(el, a.dataset.open);
@@ -2724,7 +2125,7 @@ function updateDial(el, n, info) {
   const rem = info && info.remaining;
   left.textContent = rem ? `-${Math.floor(rem / 60)}:${String(Math.round(rem % 60)).padStart(2, "0")}` : "";
 }
-function onDown2(el, e) {
+function onDown(el, e) {
   const k = e.target.closest && e.target.closest("[data-dial]");
   if (!k || el._drag || e.button && e.button > 0) return;
   e.preventDefault();
@@ -2790,7 +2191,8 @@ function setState(el, node, token, on, dataKey) {
   }
 }
 function nameOf(el, slot, index) {
-  return slot.label || el.t("slotDefault", { n: index + 1 });
+  const m = el.modelOf(slot.model);
+  return slot.label || (m ? el.label(m, slot.model) : el.t("slotDefault", { n: index + 1 }));
 }
 function handleFor(el, slot, index, seam, bounds, orient) {
   const time = el.fmt(parseTime(slot.time));
@@ -2895,7 +2297,8 @@ function cardFor(el, p, info) {
     const mb = el._mk(ro ? "span" : "button", "slot-model", { attrs: ro ? {} : { "aria-label": `${nameOf(el, slot, index)}: ${el.t("changeModel")} (${mname})`, "data-open": slot.id } });
     const ic = el._mk("span", "slot-icon");
     if (!applyRendered(ic, el._renderer("modelIcon", ctx))) fillIcon(ic, model && model.icon);
-    mb.append(ic, el._mk("span", "slot-model-name", { text: mname }));
+    mb.append(ic);
+    if (slot.label && slot.label !== mname) mb.append(el._mk("span", "slot-model-name", { text: mname }));
     if (summary) mb.append(el._mk("span", "slot-summary", { text: summary }));
     content.append(time, label, mb);
   }
@@ -3121,6 +2524,609 @@ function updateNow(el, force) {
   line.append(el._mk("span", "now-dot"), el._mk("span", "now-badge", { text: el.t("nowLabel") }));
   track.append(line);
   $.nowLine = line;
+}
+
+// src/ui/drag.js
+function attachDrag(el) {
+  const wrap = el._$.trackwrap;
+  wrap.addEventListener("pointerdown", (e) => onDown2(el, e));
+  wrap.addEventListener("keydown", (e) => onKey(el, e));
+  wrap.addEventListener("touchmove", (e) => {
+    if (el._drag && el._drag.held && e.cancelable) e.preventDefault();
+  }, { passive: false });
+}
+var handleOf = (e) => e.target.closest ? e.target.closest("[data-handle]") : null;
+function setFlex(node, dur) {
+  if (!node) return;
+  node.style.flex = `${Math.max(0, dur)} 1 0`;
+  if (dur <= 0) node.dataset.zero = "";
+  else delete node.dataset.zero;
+}
+function trackCtx(el, h) {
+  const track = h.parentElement;
+  const rowDay = track && track.dataset.rowDay;
+  if (rowDay && el._rows && el._rows.has(rowDay)) return { day: rowDay, track, ...el._rows.get(rowDay) };
+  return { day: el.weekMode ? el._sel : null, track: el._$.track, layout: el._layout, pieceEls: el._pieceEls, segEls: el._segEls };
+}
+function shift(el, slots, id, minutes, cyclic) {
+  const o = { snap: el._snap, minGap: el._minGap, cyclic };
+  return el.cfg.push === false ? moveBoundary(slots, id, minutes, o) : pushBoundary(slots, id, minutes, o);
+}
+function onDown2(el, e) {
+  const h = handleOf(e);
+  if (!h || h.hasAttribute("data-alias") || "dial" in h.dataset || e.button && e.button > 0 || el._drag || el._hold) return;
+  const hold = +el.cfg.touchHold;
+  const vertical = h.parentElement && h.parentElement.dataset.orient === "vertical";
+  const grip = e.target.closest && e.target.closest(".dr-handle-grip");
+  if (e.pointerType !== "touch" || !vertical || grip || !(hold > 0)) {
+    startDrag(el, e, h);
+    return;
+  }
+  const at = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {
+  } };
+  const stop = () => {
+    clearTimeout(timer);
+    h.removeEventListener("pointermove", move);
+    h.removeEventListener("pointerup", stop);
+    h.removeEventListener("pointercancel", stop);
+    el._hold = null;
+  };
+  const move = (ev) => {
+    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 10) stop();
+    else {
+      at.clientX = ev.clientX;
+      at.clientY = ev.clientY;
+    }
+  };
+  const timer = setTimeout(() => {
+    stop();
+    if (h.isConnected && !el._drag) {
+      startDrag(el, at, h);
+      if (el._drag) el._drag.held = true;
+    }
+  }, hold);
+  el._hold = stop;
+  h.addEventListener("pointermove", move);
+  h.addEventListener("pointerup", stop);
+  h.addEventListener("pointercancel", stop);
+}
+function startDrag(el, e, h) {
+  const id = h.dataset.slotId;
+  const weekly = el.weekMode;
+  const ctx = trackCtx(el, h);
+  const slots = sortSlots(el._slotsOf(ctx.day));
+  const idx = slots.findIndex((s) => s.id === id);
+  if (idx < 0) return;
+  e.preventDefault();
+  const track = ctx.track;
+  const frozen = !weekly && idx === 0 && el.cfg.origin !== "midnight";
+  let handle = h;
+  if (frozen) {
+    el._frozen = true;
+    el._renderTrack({ frozen: true });
+    ctx.layout = el._layout;
+    ctx.pieceEls = el._pieceEls;
+    ctx.segEls = el._segEls;
+    handle = track.querySelector(`[data-handle][data-slot-id="${CSS.escape(id)}"]:not([data-alias])`) || h;
+  }
+  const horiz = track.dataset.orient === "horizontal";
+  const carry = ctx.layout.pieces.find((p) => p.kind === "carry");
+  const keys = ctx.layout.pieces.map((p) => p.key);
+  const st = {
+    id,
+    weekly,
+    day: ctx.day,
+    ctx,
+    slots0: slots,
+    base: el._value,
+    frozen,
+    handle,
+    horiz,
+    keys,
+    opts: weekly ? { cyclic: false, carry: carry && carry.slot } : { cyclic: true, origin: el.cfg.origin === "midnight" ? "midnight" : "first" },
+    origin: ctx.layout.origin,
+    pos: horiz ? e.clientX : e.clientY,
+    startMin: parseTime(slots[idx].time),
+    cur: parseTime(slots[idx].time),
+    raf: 0,
+    durs: new Map(ctx.layout.pieces.map((p) => [p.key, p.dur])),
+    alias: frozen ? track.querySelector("[data-handle][data-alias]") : null,
+    last: null
+  };
+  measure(st);
+  st.grab = st.pos - edgePixel(st, st.durs, "main:" + id);
+  el._drag = st;
+  el._liveBase = el._value;
+  el._$.root.dataset.dragging = "";
+  handle.dataset.dragging = "";
+  try {
+    handle.setPointerCapture(e.pointerId);
+  } catch (err) {
+  }
+  const move = (ev) => {
+    st.pos = horiz ? ev.clientX : ev.clientY;
+    if (!st.raf) st.raf = requestAnimationFrame(() => frame(el, st));
+  };
+  const up = (ev) => end(ev.type === "pointercancel");
+  const end = (cancel) => {
+    handle.removeEventListener("pointermove", move);
+    handle.removeEventListener("pointerup", up);
+    handle.removeEventListener("pointercancel", up);
+    handle.removeEventListener("lostpointercapture", lost);
+    finish(el, st, cancel);
+  };
+  const lost = () => {
+    if (el._drag === st) end(false);
+  };
+  handle.addEventListener("pointermove", move);
+  handle.addEventListener("pointerup", up);
+  handle.addEventListener("pointercancel", up);
+  handle.addEventListener("lostpointercapture", lost);
+}
+var sizeOf = (st, r) => st.horiz ? r.width : r.height;
+var startOf = (st, r) => st.horiz ? r.left : r.top;
+function measure(st) {
+  const r = st.ctx.track.getBoundingClientRect();
+  st.t0 = startOf(st, r);
+  st.size = sizeOf(st, r);
+}
+var totalOf = (st, durs) => st.keys.reduce((s, k) => s + Math.max(0, durs.get(k) || 0), 0);
+function edgePixel(st, durs, key) {
+  let before = 0;
+  for (const k of st.keys) {
+    if (k === key) break;
+    before += Math.max(0, durs.get(k) || 0);
+  }
+  const total = totalOf(st, durs);
+  return st.t0 + (total ? st.size * before / total : 0);
+}
+function candidate(el, st, a) {
+  let target = st.origin + a;
+  if (st.frozen && target >= 1440) target -= 1440;
+  const r = shift(el, st.slots0, st.id, target, !st.weekly);
+  const durs = st.frozen ? frozenDurs(st, r.slots, r.minutes) : new Map(buildLayout(r.slots, st.opts).pieces.map((p) => [p.key, p.dur]));
+  const key = st.frozen && r.minutes < st.origin ? "tail-end" : "main:" + st.id;
+  return { r, durs, px: edgePixel(st, durs, key) };
+}
+function solve(el, st) {
+  const goal = st.pos - st.grab;
+  let lo = 0, hi = 1440, best = candidate(el, st, lo), bestErr = Math.abs(best.px - goal);
+  for (let i = 0; i < 16 && hi - lo > 0.5; i++) {
+    const mid = (lo + hi) / 2, c = candidate(el, st, mid), err = Math.abs(c.px - goal);
+    if (err < bestErr) {
+      best = c;
+      bestErr = err;
+    }
+    if (c.px < goal) lo = mid;
+    else hi = mid;
+  }
+  const end = candidate(el, st, hi);
+  if (Math.abs(end.px - goal) < bestErr) best = end;
+  return best;
+}
+function frozenDurs(st, slots, v) {
+  const O = st.origin;
+  const keys = ["tail", ...slots.map((s) => "main:" + s.id), "tail-end"];
+  const at = [0, v >= O ? v - O : 0, ...slots.slice(1).map((s) => parseTime(s.time) - O), v < O ? v - O + 1440 : 1440, 1440];
+  return new Map(keys.map((k, i) => [k, at[i + 1] - at[i]]));
+}
+function frame(el, st) {
+  st.raf = 0;
+  if (el._drag !== st) return;
+  const cyclic = !st.weekly;
+  const { r, durs } = solve(el, st);
+  if (r.minutes === st.cur && st.last) return;
+  st.cur = r.minutes;
+  st.last = r.slots;
+  const time = el.fmt(r.minutes);
+  st.durs = durs;
+  for (const [k, v] of durs) {
+    setFlex(st.ctx.pieceEls.get(k), v);
+    setFlex(st.ctx.segEls && st.ctx.segEls.get(k), v);
+  }
+  const ranges = slotRanges(r.slots, { cyclic });
+  for (const rg of ranges) {
+    const card = st.ctx.pieceEls.get("main:" + rg.slot.id);
+    if (!card) continue;
+    for (const n of card.querySelectorAll('[data-dr="time"],[data-dr="start"]')) n.textContent = el.fmt(rg.start);
+    for (const n of card.querySelectorAll('[data-dr="end"]')) n.textContent = el.fmt(rg.end % 1440);
+    const h = st.ctx.track.querySelector(`[data-handle][data-slot-id="${CSS.escape(rg.slot.id)}"]:not([data-alias])`);
+    if (h) {
+      h.setAttribute("aria-valuenow", rg.start);
+      h.setAttribute("aria-valuetext", el.fmt(rg.start));
+    }
+  }
+  if (st.frozen) {
+    const early = r.minutes < st.origin;
+    if (early) st.handle.dataset.hide = "";
+    else delete st.handle.dataset.hide;
+    if (st.alias) {
+      if (early) st.alias.dataset.dragging = "";
+      else delete st.alias.dataset.dragging;
+    }
+    const b = early ? st.alias : st.handle;
+    const bub = b && b.querySelector(".dr-handle-time");
+    if (bub) bub.textContent = time;
+  } else {
+    const bub = st.handle.querySelector(".dr-handle-time");
+    if (bub) bub.textContent = time;
+  }
+  el._live(el._withDay(st.day, r.slots), { source: "drag", id: st.id, ...st.day ? { day: st.day } : {} });
+}
+function finish(el, st, cancel) {
+  if (el._drag !== st) return;
+  if (st.raf) {
+    cancelAnimationFrame(st.raf);
+    st.raf = 0;
+  }
+  delete el._$.root.dataset.dragging;
+  el._drag = null;
+  el._frozen = false;
+  el._liveBase = null;
+  el._value = st.base;
+  el._syncForm();
+  if (st.day && el._sel !== st.day) el.selectDay(st.day);
+  if (cancel || st.cur === st.startMin) {
+    el._schedule("data");
+    return;
+  }
+  const cyclic = !st.weekly;
+  const ok = el._edit(st.day, (slots) => ({ slots: shift(el, slots, st.id, st.cur, cyclic).slots }), { source: "drag", id: st.id });
+  if (ok) {
+    const s = el._locate(st.id);
+    el._say(el.t("moved", { name: s ? nameOf(el, s.slot, st.slots0.findIndex((x) => x.id === st.id)) : "", time: el.fmt(st.cur) }));
+  } else el._schedule("data");
+}
+function onKey(el, e) {
+  const h = handleOf(e);
+  if (!h || h.hasAttribute("data-alias")) return;
+  const snap = el._snap;
+  const id = h.dataset.slotId;
+  const weekly = el.weekMode;
+  const { day } = trackCtx(el, h);
+  const slots = sortSlots(el._slotsOf(day));
+  const s = slots.find((x) => x.id === id);
+  if (!s) return;
+  const cur = parseTime(s.time);
+  const cyclic = !weekly;
+  const b = boundaryBounds(slots, id, { minGap: el._minGap, cyclic });
+  const big = e.shiftKey ? 60 : snap;
+  let target = null;
+  switch (e.key) {
+    case "ArrowLeft":
+    case "ArrowDown":
+      target = cur - big;
+      break;
+    case "ArrowRight":
+    case "ArrowUp":
+      target = cur + big;
+      break;
+    case "PageUp":
+      target = cur + 60;
+      break;
+    case "PageDown":
+      target = cur - 60;
+      break;
+    case "Home":
+      target = b.lo;
+      break;
+    case "End":
+      target = b.hi;
+      break;
+    default:
+      return;
+  }
+  e.preventDefault();
+  const r = shift(el, slots, id, target, cyclic);
+  if (r.minutes === cur) {
+    el._refuse("min-gap", id);
+    return;
+  }
+  el._focusHandle = id;
+  if (day && el._sel !== day) el.selectDay(day);
+  const ok = el._edit(day, (list) => ({ slots: shift(el, list, id, r.minutes, cyclic).slots }), { source: "keyboard", id });
+  if (ok) {
+    const now = Date.now();
+    if (!el._lastMoveSay || now - el._lastMoveSay > 400) {
+      el._lastMoveSay = now;
+      el._say(el.t("moved", { name: nameOf(el, s, slots.indexOf(s)), time: formatTime(r.minutes, { format: el.cfg.timeFormat }) }));
+    }
+  }
+}
+
+// src/ui/render/credits.js
+var REPO = "https://github.com/MadeinTaly/dayrhythm";
+var DONATE = "https://gt.1471995.xyz";
+function creditsEl(el) {
+  const mode = el.creditsMode;
+  if (mode === "off") return null;
+  const c = el._mk("div", "credits");
+  const a = el._mk("a", "credits-link", { text: el.t("credits"), attrs: { href: REPO, target: "_blank", rel: "noopener" } });
+  c.append(a);
+  if (mode === "support") c.append(el._mk("a", "credits-donate", { text: el.t("donate"), attrs: { href: DONATE, target: "_blank", rel: "noopener" } }));
+  return c;
+}
+
+// src/ui/render/root.js
+var CSS2 = structureCSS + baseCSS + themeCSS + dialCSS;
+var sheet = null;
+var uidCounter = 0;
+function docStyle() {
+  if (document.head.querySelector("style[data-dayrhythm]")) return;
+  const s = document.createElement("style");
+  s.setAttribute("data-dayrhythm", "");
+  s.textContent = `@layer theme, base, dayrhythm, components, utilities;
+@layer dayrhythm{${CSS2}}`;
+  document.head.prepend(s);
+}
+function adoptDocSheets(el, sr) {
+  const build = () => {
+    const out = [];
+    for (const ss of document.styleSheets) {
+      try {
+        const css = [...ss.cssRules].map((r) => r.cssText).join("\n");
+        const cs = new CSSStyleSheet();
+        cs.replaceSync(css);
+        out.push(cs);
+      } catch (e) {
+        if (!el._warned.has("xs")) {
+          el._warned.add("xs");
+          console.warn("[dayrhythm] inherit-styles: skipped a cross-origin or unreadable stylesheet");
+        }
+      }
+    }
+    sr.adoptedStyleSheets = [sheet, ...out];
+  };
+  build();
+  if (el._mo) el._mo.disconnect();
+  el._mo = new MutationObserver(build);
+  el._mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+}
+function attachStyles(el) {
+  const cfg = el.cfg;
+  if (!el._renderMode) el._renderMode = cfg.render === "light" ? "light" : "shadow";
+  if (!el._uid) el._uid = "dr" + ++uidCounter;
+  if (el._renderMode === "light") {
+    docStyle();
+    el.setAttribute("data-dr-uid", el._uid);
+    return el;
+  }
+  const sr = el.shadowRoot || el.attachShadow({ mode: "open" });
+  if (!el._sheetDone) {
+    el._sheetDone = true;
+    if (typeof CSSStyleSheet !== "undefined" && "adoptedStyleSheets" in sr) {
+      if (!sheet) {
+        sheet = new CSSStyleSheet();
+        sheet.replaceSync(CSS2);
+      }
+      sr.adoptedStyleSheets = [sheet];
+    } else {
+      const s = document.createElement("style");
+      s.textContent = CSS2;
+      sr.append(s);
+    }
+  }
+  if (cfg.inheritStyles && "adoptedStyleSheets" in sr) adoptDocSheets(el, sr);
+  return sr;
+}
+function region(el, name, main) {
+  const r = el._mk(el._renderMode === "light" ? "div" : "slot", main);
+  if (el._renderMode === "light") {
+    r.classList.add("dr-region");
+    for (const n of el._slotted[name] || []) r.append(n);
+  } else r.setAttribute("name", name);
+  return r;
+}
+function themeStyles(el, root, theme) {
+  if (!theme.def) return;
+  const s = document.createElement("style");
+  const css = themeRules(theme.id, theme.def);
+  s.textContent = el._renderMode === "light" ? `@layer dayrhythm{${css}}` : css;
+  root.append(s);
+}
+function userStyles(el, root) {
+  const css = el.cfg.styles;
+  if (!css) return;
+  const s = document.createElement("style");
+  s.textContent = el._renderMode === "light" ? `@layer components{[data-dr-uid="${el._uid}"] .dr-root{${css}}}` : css;
+  root.append(s);
+}
+function buildRoot(el) {
+  const cfg = el.cfg;
+  const host = attachStyles(el);
+  const $ = el._$ = {};
+  const root = el._mk("div", "root");
+  $.root = root;
+  root.setAttribute("role", "group");
+  root.setAttribute("aria-label", el.t(el.weekMode ? "titleWeek" : "title"));
+  const theme = resolveTheme(cfg.theme);
+  root.dataset.theme = theme.id;
+  root.dataset.scheme = ["light", "dark"].includes(cfg.colorScheme) ? cfg.colorScheme : "auto";
+  if (cfg.disabled) {
+    root.dataset.disabled = "";
+    root.inert = true;
+  }
+  if (cfg.readonly) root.dataset.readonly = "";
+  for (const ev of ["input", "change"]) root.addEventListener(ev, (e) => {
+    if (!(e instanceof CustomEvent)) e.stopPropagation();
+  });
+  $.header = region(el, "header", "header");
+  $.weekTop = el._mk("div", "week-bar-slot");
+  $.presets = el._mk("div", "presets");
+  $.toolbar = el._mk("div", "toolbar");
+  $.spectrum = el._mk("div", "spectrum", { attrs: { role: "img", "aria-label": el.t("spectrumAria") } });
+  $.trackwrap = el._mk("div", "track-wrap");
+  $.track = el._mk("div", "track", { attrs: { role: "list" } });
+  $.footer = region(el, "footer", "footer");
+  $.weekBottom = el._mk("div", "week-bar-slot");
+  $.live = el._mk("div", "sr", { attrs: { role: "status", "aria-live": "polite" } });
+  $.dialog = el._mk("dialog", "dialog");
+  attachDrag(el);
+  const credits = creditsEl(el);
+  root.append($.header, $.weekTop, $.presets, $.toolbar, $.spectrum, $.trackwrap, $.footer, $.weekBottom, ...credits ? [credits] : [], $.live, $.dialog);
+  themeStyles(el, root, theme);
+  userStyles(el, root);
+  if (el._root && el._root.parentNode) el._root.remove();
+  el._root = root;
+  host.append(root);
+}
+
+// src/ui/render/days.js
+function renderPresets(el) {
+  const box = el._$.presets;
+  box.replaceChildren();
+  const cfg = el.cfg;
+  const showP = cfg.showPresets && (cfg.presets || []).length > 0 && !cfg.readonly;
+  const showD = el.hasDaysArea && !cfg.readonly;
+  box.hidden = !(showP || showD);
+  if (box.hidden) return;
+  const t = el.t;
+  if (showP) {
+    box.append(el._mk("div", "presets-label", { text: t("presetsLabel") }));
+    const groups = /* @__PURE__ */ new Map();
+    for (const p of cfg.presets) {
+      const g = p.group || "";
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(p);
+    }
+    for (const [g, list] of groups) {
+      const row = el._mk("div", "presets-group");
+      row.style.cssText = "display:flex;flex-wrap:wrap;gap:var(--x-gap);align-items:center";
+      if (g) row.append(el._mk("span", "presets-label", { text: t.has("group." + g) ? t("group." + g) : g }));
+      for (const p of list) row.append(presetChip(el, p));
+      box.append(row);
+    }
+  }
+  if (showD) {
+    box.append(el._mk("div", "presets-label", { text: t("daysLabel") }));
+    const row = el._mk("div", "presets-group");
+    row.style.cssText = "display:flex;flex-wrap:wrap;gap:var(--x-gap);align-items:center";
+    for (const d of el._days) row.append(dayChip(el, d));
+    if (!el._days.length) row.append(el._mk("span", "presets-label", { text: "-" }));
+    box.append(row);
+  }
+}
+function presetChip(el, p) {
+  const busy = el._busy && el._busy.has(p.id);
+  const b = el._mk("button", "preset", { states: busy ? ["preset-busy"] : [], attrs: { "aria-busy": busy ? "true" : "false", "data-preset": p.id } });
+  const custom = el._renderer("preset", { preset: p, busy: !!busy });
+  if (!applyRendered(b, custom)) {
+    if (p.icon) {
+      const i = el._mk("span", "model-icon");
+      fillIcon(i, p.icon);
+      b.append(i);
+    }
+    b.append(document.createTextNode(el.t.has("preset." + p.id) ? el.t("preset." + p.id) : p.label || p.id));
+  }
+  b.onclick = () => applyPreset(el, p);
+  return b;
+}
+function dayChip(el, d) {
+  const wrap = el._mk("span", "preset-row");
+  wrap.style.cssText = "display:inline-flex;gap:.2rem;align-items:center;flex-wrap:wrap";
+  if (el._confirmDel === d.id) {
+    wrap.append(el._mk("span", "error", { text: el.t("deleteDayConfirm", { name: d.name }) }));
+    const yes = el._mk("button", "button", { generic: ["button", "button-danger"], text: el.t("confirm") });
+    const no = el._mk("button", "button", { generic: ["button"], text: el.t("cancel") });
+    yes.onclick = () => {
+      el._confirmDel = null;
+      el._deleteDay(d);
+    };
+    no.onclick = () => {
+      el._confirmDel = null;
+      el._schedule("data");
+    };
+    wrap.append(yes, no);
+    queueMicrotask(() => no.focus());
+    return wrap;
+  }
+  const b = el._mk("button", "preset", { attrs: { "data-day-id": d.id } });
+  b.textContent = d.name;
+  b.onclick = () => applySlots(el, "day", d.id, d.slots);
+  const x = el._mk("button", "preset-delete", { attrs: { "aria-label": `${el.t("deleteDay")}: ${d.name}` }, text: "\xD7" });
+  x.onclick = () => {
+    el._confirmDel = d.id;
+    el._schedule("data");
+  };
+  wrap.append(b, x);
+  return wrap;
+}
+async function applyPreset(el, p) {
+  el._busy = el._busy || /* @__PURE__ */ new Set();
+  if (el._busy.has(p.id)) return;
+  el._busy.add(p.id);
+  renderPresets(el);
+  let slots;
+  try {
+    if (typeof p.slots === "function") slots = await p.slots();
+    else if (Array.isArray(p.slots)) slots = p.slots;
+    else if (p.slotsUrl) {
+      const r = await fetch(p.slotsUrl);
+      if (!r.ok) throw new Error(r.statusText || `HTTP ${r.status}`);
+      slots = await r.json();
+    } else slots = [];
+  } catch (error) {
+    el._fire("error", { source: "preset", error });
+    el._say(el.t("presetFailed"));
+    slots = null;
+  }
+  el._busy.delete(p.id);
+  renderPresets(el);
+  if (slots) applySlots(el, "preset", p.id, slots);
+}
+function applySlots(el, kind, id, slots) {
+  const weekly = el.weekMode;
+  const ev = el._fire("dayselect", { kind, id, slots: clone(slots), ...weekly ? { day: el._sel } : {} }, true);
+  if (ev.defaultPrevented) return;
+  if (weekly && kind === "day" && el.cfg.linkDays) {
+    el.assignDay(el._sel, { ref: id });
+    return;
+  }
+  const fresh = (slots || []).filter((s) => s && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time)).map((s) => {
+    const n = { ...clone(s), id: genId() };
+    const rv = resolveValues(n, el.models);
+    if (rv) n.values = rv;
+    return n;
+  });
+  el._edit(weekly ? el._sel : null, () => ({ slots: normalizeDay(fresh) }), { source: kind });
+}
+
+// src/ui/render/toolbar.js
+function renderToolbar(el) {
+  const box = el._$.toolbar;
+  box.replaceChildren();
+  const cfg = el.cfg, t = el.t;
+  const main = el._mk("div", "toolbar-main");
+  if (!cfg.readonly) {
+    if (cfg.add) {
+      const b = el._mk("button", "add", { generic: ["button"], text: "+ " + t("add") });
+      b.disabled = el._badWeek;
+      b.onclick = () => {
+        const s = el.addSlot();
+        if (s) queueMicrotask(() => el.focusSlot(s.id));
+      };
+      main.append(b);
+    }
+    if (el.weekRows && cfg.weekCopy) {
+      const b = el._mk("button", "week-copy", { generic: ["button"], text: t("copyDayTo") });
+      b.onclick = () => openCopy(el);
+      main.append(b);
+    }
+    if (el.weekRows) main.prepend(el._mk("span", "toolbar-day", { text: el.dayName(el._sel) }));
+    if (cfg.randomize) {
+      const b = el._mk("button", "randomize", { generic: ["button"], text: t("randomize") });
+      b.onclick = () => el.randomize();
+      main.append(b);
+    }
+    if (el.hasDaysArea) {
+      const b = el._mk("button", "preset-save", { generic: ["button"], text: t("saveDay") });
+      b.onclick = () => openSaveDay(el);
+      main.append(b);
+    }
+  }
+  box.append(main, region(el, "toolbar", "toolbar-extra"));
+  box.hidden = !cfg.add && !cfg.randomize && !el.hasDaysArea && !(el.weekRows && cfg.weekCopy) && !(el._slotted.toolbar || []).length;
+  if (cfg.readonly && !(el._slotted.toolbar || []).length) box.hidden = true;
 }
 
 // src/ui/render.js

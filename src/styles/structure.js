@@ -17,6 +17,7 @@ display:flex;flex-direction:column;gap:calc(var(--x-gap)*2.5);position:relative;
 .dr-week-tab{flex:1 0 auto;min-width:var(--x-tap);min-height:var(--x-tap);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;position:relative}
 .dr-week-tab-preview{align-self:stretch;height:.3rem;min-width:1.4rem}
 @container dr (max-width:420px){.dr-tab-long{display:none}}
+@container dr (max-width:560px){.dr-week-bar{flex-wrap:wrap}.dr-week-tablist{flex-basis:100%;order:-1;gap:.25rem}.dr-week-tab{flex:1 1 0;min-width:0;padding-inline:0}.dr-week-copy{margin-inline-start:auto}}
 @container dr (min-width:421px){.dr-tab-short{display:none}}
 .dr-spectrum{display:flex;height:var(--x-spectrum-h);overflow:hidden}
 .dr-spectrum-segment{flex:0 1 0;min-width:0}

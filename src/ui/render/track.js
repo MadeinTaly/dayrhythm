@@ -20,7 +20,11 @@ export function setState(el, node, token, on, dataKey) {
   if (dataKey) { if (on) node.dataset[dataKey] = ''; else delete node.dataset[dataKey]; }
 }
 
-export function nameOf(el, slot, index) { return slot.label || el.t('slotDefault', { n: index + 1 }); }
+// Unnamed slots read as their model ("Comfort"), not as "Slot 3".
+export function nameOf(el, slot, index) {
+  const m = el.modelOf(slot.model);
+  return slot.label || (m ? el.label(m, slot.model) : el.t('slotDefault', { n: index + 1 }));
+}
 
 function handleFor(el, slot, index, seam, bounds, orient) {
   const time = el.fmt(parseTime(slot.time));
@@ -117,7 +121,8 @@ function cardFor(el, p, info) {
     const mb = el._mk(ro ? 'span' : 'button', 'slot-model', { attrs: ro ? {} : { 'aria-label': `${nameOf(el, slot, index)}: ${el.t('changeModel')} (${mname})`, 'data-open': slot.id } });
     const ic = el._mk('span', 'slot-icon');
     if (!applyRendered(ic, el._renderer('modelIcon', ctx))) fillIcon(ic, model && model.icon);
-    mb.append(ic, el._mk('span', 'slot-model-name', { text: mname }));
+    mb.append(ic);
+    if (slot.label && slot.label !== mname) mb.append(el._mk('span', 'slot-model-name', { text: mname }));
     if (summary) mb.append(el._mk('span', 'slot-summary', { text: summary }));
     content.append(time, label, mb);
   }

@@ -52,7 +52,10 @@ border:1px solid var(--x-border);border-radius:var(--x-radius-panel);padding:var
 .dr-slot-content{gap:.3rem;padding:.7rem}
 .dr-slot-time{font-variant-numeric:tabular-nums;font-size:.75em;font-weight:500;color:var(--x-muted);white-space:nowrap}
 .dr-slot-label{font-size:.85em;font-weight:600}
-.dr-track[data-orient=horizontal] :is(.dr-slot-label,.dr-slot-model-name){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-track[data-orient=horizontal] :is(.dr-slot-label,.dr-slot-model-name,.dr-slot-summary){max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-track[data-orient=horizontal] .dr-slot{container:drslot/inline-size}
+@container drslot (max-width:4.5rem){.dr-slot-content{writing-mode:vertical-rl;transform:rotate(180deg);flex-direction:row;justify-content:flex-end;align-items:center;padding:.7rem 0}.dr-slot-model{flex-direction:row;padding:.25rem 0}.dr-slot-icon{transform:rotate(180deg)}.dr-slot-model-name{display:none}:is(.dr-slot-label,.dr-slot-summary,.dr-slot-time){max-width:none;min-inline-size:0;flex-shrink:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@container drslot (max-width:1.75rem){.dr-slot-icon,.dr-slot-summary{display:none}.dr-slot-content{font-size:.85em}}
 .dr-track[data-orient=vertical] .dr-slot-time{min-width:3.6rem}
 .dr-track[data-orient=vertical]{container-type:inline-size}
 .dr-track[data-orient=vertical] .dr-slot-label{flex:1 1 auto;min-width:6ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

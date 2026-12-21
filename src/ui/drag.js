@@ -2,6 +2,7 @@
 import { parseTime, formatTime } from '../core/time.js';
 import { moveBoundary, pushBoundary, sortSlots, boundaryBounds, slotRanges } from '../core/slots.js';
 import { buildLayout } from './layout.js';
+import { nameOf } from './render/track.js';
 
 export function attachDrag(el) {
   const wrap = el._$.trackwrap;
@@ -217,7 +218,7 @@ function finish(el, st, cancel) {
   const ok = el._edit(st.day, (slots) => ({ slots: shift(el, slots, st.id, st.cur, cyclic).slots }), { source: 'drag', id: st.id });
   if (ok) {
     const s = el._locate(st.id);
-    el._say(el.t('moved', { name: s && s.slot.label ? s.slot.label : el.t('slotDefault', { n: st.slots0.findIndex((x) => x.id === st.id) + 1 }), time: el.fmt(st.cur) }));
+    el._say(el.t('moved', { name: s ? nameOf(el, s.slot, st.slots0.findIndex((x) => x.id === st.id)) : '', time: el.fmt(st.cur) }));
   } else el._schedule('data');
 }
 
@@ -255,7 +256,7 @@ function onKey(el, e) {
     const now = Date.now();
     if (!el._lastMoveSay || now - el._lastMoveSay > 400) {
       el._lastMoveSay = now;
-      el._say(el.t('moved', { name: s.label || el.t('slotDefault', { n: slots.indexOf(s) + 1 }), time: formatTime(r.minutes, { format: el.cfg.timeFormat }) }));
+      el._say(el.t('moved', { name: nameOf(el, s, slots.indexOf(s)), time: formatTime(r.minutes, { format: el.cfg.timeFormat }) }));
     }
   }
 }

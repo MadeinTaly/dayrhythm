@@ -11,7 +11,7 @@ Fonts are named with system fallbacks; add the web fonts to the page if wanted. 
 
 | id | Look | Use when |
 |---|---|---|
-| `organic` | xaqua default: green-teal, rounded asymmetric blobs, pill buttons | no preference, friendly consumer UI |
+| `organic` | built-in default: green-teal, rounded asymmetric cards, pill buttons | no preference, friendly consumer UI |
 | `neutral` | system fonts, grey, blue accent, thin borders | minimal, clean, embed in any app |
 | `flat` | square corners, solid tints, strong focus ring | accessibility first, plain admin UI |
 | `none` | headless, layout only | you style it yourself with `--dr-*` / `classes` |
@@ -28,6 +28,16 @@ Fonts are named with system fallbacks; add the web fonts to the page if wanted. 
 | `brutal` | poster white, heavy black rules, boxed cells, acid yellow | bold, loud, editorial posters |
 | `garden` | oat paper, deep green ink, book serif for slot names, clay warnings | gardens, nature, editorial calm |
 | `sticker` | warm off-white, die-cut white borders, hard ink shadows, hot pink | playful, kids, fun |
+| `sakura` | washi pink paper, sumi ink, vermilion now, brush serif names | wellness, calm routines, Japanese-inspired UI |
+| `nordic` | frost white / slate, wide soft corners, cold teal | home dashboards, Scandinavian minimal |
+| `dune` | sandstone / desert dusk, terracotta, wide uppercase names | outdoor, solar, irrigation, garden |
+| `abyss` | deep-sea navy, bioluminescent slots, cyan (dark) | aquariums, pools, night panels |
+| `newsprint` | newspaper stock, black headline serif, red now | editorial, opening hours, print-like |
+| `vapor` | violet-to-magenta dusk, neon pink, cyan now (dark) | lights, parties, music, retro-futuristic |
+| `espresso` | latte / roasted bean, crema accent, slab times | cafés, shops, kitchen appliances |
+| `candy` | pastel bubblegum, chunky rounded type, offset shadows | kids, pets, playful apps |
+| `contrast` | pure black/white, thick borders, yellow focus, larger type | accessibility, low vision, outdoor screens |
+| `eink` | greyscale only, no shadows, no motion | e-paper wall panels, Kindle-like displays |
 
 (The ids glow, arcade, lumen, midnight and kiln may be added to the package after this skill was written; if the id is not in `themes/index.js` or the validator warns, pick the closest listed one.)
 

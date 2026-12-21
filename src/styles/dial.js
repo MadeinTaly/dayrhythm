@@ -8,7 +8,7 @@ export const dialCSS = `
 .dr-dial-tick{stroke:var(--x-muted,var(--dr-muted,currentColor));stroke-width:1;opacity:.65;vector-effect:non-scaling-stroke;}
 .dr-dial-tick-minor,.dr-dial-guide{display:none;}
 .dr-dial-guide{stroke:currentColor;stroke-width:1;opacity:.3;pointer-events:none;vector-effect:non-scaling-stroke;}
-.dr-dial-tick-label{fill:var(--x-muted,var(--dr-muted,currentColor));font:600 5px var(--x-font,system-ui,sans-serif);text-anchor:middle;dominant-baseline:middle;}
+.dr-dial-tick-label{fill:var(--x-muted,var(--dr-muted,currentColor));font:600 6px var(--x-font,system-ui,sans-serif);text-anchor:middle;dominant-baseline:middle;}
 .dr-dial-now{stroke:var(--x-now,var(--dr-now,#d97761));stroke-width:2;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none;}
 .dr-dial-hub{display:none;fill:var(--x-surface,var(--dr-surface,transparent));stroke:var(--x-now,var(--dr-now,#d97761));stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none;}
 .dr-dial-handle{fill:var(--x-accent,var(--dr-accent,currentColor));stroke:var(--x-surface,var(--dr-surface,Canvas));stroke-width:2;vector-effect:non-scaling-stroke;cursor:grab;outline:none;transition:transform var(--x-dur,.12s),opacity var(--x-dur,.12s);}

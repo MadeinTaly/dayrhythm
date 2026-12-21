@@ -47,7 +47,7 @@ export function renderDial(el) {
   const box = el._mk('div', 'dial');
   $.trackwrap.replaceChildren(box);
   ringRadii(box);
-  const root = svg('svg', 'dial-svg', { viewBox: '0 0 200 200', role: 'group', 'aria-label': el.t(weekly ? 'titleWeek' : 'title') });
+  const root = svg('svg', 'dial-svg', { viewBox: '-14 -14 228 228', role: 'group', 'aria-label': el.t(weekly ? 'titleWeek' : 'title') });
   root.append(svg('circle', 'dial-ring', { cx: 100, cy: 100, r: (RI + RO) / 2, fill: 'none', 'stroke-width': RO - RI }));
   const defs = svg('defs'), arcs = svg('g'), knobs = svg('g');
   el._dialUid = el._dialUid || ++uid;
