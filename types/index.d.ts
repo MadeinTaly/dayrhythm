@@ -213,6 +213,8 @@ export const locales: {
 };
 /** Registry of named SVG icons: `icons.register(libraryIcons)` (from `dayrhythm/icons`) lets a model say `"icon": "sunrise"`. */
 export const icons: { register(map: Record<string, string>): typeof icons; [name: string]: any };
+/** Registry of themes: `themes.register(theme)` lets `config.theme` name it. The ready-made set is in `dayrhythm/themes`. */
+export const themes: { register(theme: import('./themes.js').Theme): import('./themes.js').Theme; [id: string]: any };
 export const packs: { register(pack: Config & { id: string }): Config; [id: string]: any };
 export { localStorageAdapter, httpStorageAdapter } from './storage.js';
 export const version: string;

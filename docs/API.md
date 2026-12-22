@@ -1,19 +1,12 @@
-# dayrhythm - Public API design (v0.3 draft)
+# dayrhythm - Public API
 
 A framework-agnostic, zero-dependency Web Component (`<day-rhythm>`) for editing a **24-hour cyclic schedule of time slots**, optionally across a **week** (7 days). A day is split into slots; each slot starts at a time and lasts until the next slot starts; the last slot wraps over midnight (in daily mode into the first slot; in weekly mode into the next day).
 
 Repository: `github.com/MadeinTaly/dayrhythm` - licence MIT.
 
-This document is the contract. The next step is implementation; anything not written here is not public API.
+This document is the contract: anything not written here is not public API.
 
-Generalizes two existing implementations (behaviours preserved unless listed in "Deliberate differences", 16.3):
-
-- `xaqua-web/public/js/slotmachine.js` (aquarium lamp; cards sized by duration, draggable edges, model picker, presets, custom days, now line from lamp clock, apply bar).
-- `overlay-dimmer/web/remote.html` (TV screen filter; adds custom per-slot values with sliders, add/remove/rename slot, saved named days, i18n EN/IT).
-
-Revision 0.2 folds in the owner's product decisions (see 18.1): class-based styling (Tailwind friendly), draggable seam, weekly schedules in v1, no slot cap by default, a large set of model packs, credits + optional donation link, everything expressible as ONE JSON `config`, first-class React wrapper.
-
-**Contents:** 1 Overview - 2 Quick start - 3 Data model - 4 Configuration - 5 Events - 6 Methods - 7 Pure helpers - 8 Models and fields - 9 Templating and styling hooks - 10 Theming - 11 i18n - 12 Accessibility, touch, performance - 13 Packaging, repo layout, packs - 14 Framework wrappers - 15 Versioning - 16 Migration - 17 Home Assistant card - 18 Decisions and open points - Appendix A types - Appendix B full config.
+**Contents:** 1 Overview - 2 Quick start - 3 Data model - 4 Configuration - 5 Events - 6 Methods - 7 Pure helpers - 8 Models and fields - 9 Templating and styling hooks - 10 Theming - 11 i18n - 12 Accessibility, touch, performance - 13 Packaging, repo layout, packs - 14 Framework wrappers - 15 Versioning.
 
 ---
 
@@ -27,7 +20,7 @@ Revision 0.2 folds in the owner's product decisions (see 18.1): class-based styl
 4. **Slots are self-contained JSON.** An emitted slot carries its resolved `values`, so a server/TV needs no model table. Unknown extra properties on a slot survive a round trip.
 5. **Storage and transport are optional.** The library can call your endpoints declaratively (`load`, `storage`), or just emit events. Either way it never owns your data.
 6. **Never destroy incoming data.** Loading a value with a min-gap violation or an unknown model id renders it (marked invalid/unknown) and preserves it on output.
-7. **Pure core, thin element.** All time/slot/week logic lives in DOM-free pure functions (`dayrhythm/core`), used by the element and importable by Node servers. A normative algorithm plus JSON test vectors (7.6) let non-JS ports (the Java TV app, Python) stay in sync.
+7. **Pure core, thin element.** All time/slot/week logic lives in DOM-free pure functions (`dayrhythm/core`), used by the element and importable by Node servers. A normative algorithm plus JSON test vectors (7.6) let non-JS ports stay in sync.
 8. **Styled like a Tailwind component.** Ready-made look by default, and every part accepts extra classes through `config.classes`; `::part()` and CSS variables remain available.
 
 ### Terminology
@@ -249,7 +242,7 @@ Types in `config` and as attributes (where it makes sense). **Toggle convention*
 | `clock-offset` | minutes | `0` | Device clock = browser + offset. |
 | `timezone` | IANA | browser | Zone for "now" and "today". Ignored if `clock` is set. |
 | `time-format` | `24h` \| `12h` | `24h` | Display only; wire format stays `HH:MM`. |
-| `editor` | `auto` \| `quick` \| `full` | `auto` | `quick`: model grid closes on pick (xaqua). `full`: dialog with time, name, model grid, fields, remove (overlay-dimmer). `auto`: `full` if rename/remove/time-edit/fields is active, else `quick`. |
+| `editor` | `auto` \| `quick` \| `full` | `auto` | `quick`: model grid closes on pick. `full`: dialog with time, name, model grid, fields, remove. `auto`: `full` if rename/remove/time-edit/fields is active, else `quick`. |
 | `randomize` | boolean | off | "Shuffle models" button. |
 | `readonly` | boolean | off | No editing UI; cards remain focusable and announce content. |
 | `disabled` | boolean | off | Inert, dimmed. |
@@ -285,7 +278,7 @@ Types in `config` and as attributes (where it makes sense). **Toggle convention*
 
 ### 4.3 Origin, seam and dragging
 
-- **Daily, `origin="first"`** (as in xaqua): the axis starts at the earliest slot; the wrapping slot is the last card. The edge at the axis start is the **seam** between the last and first slot and **is draggable** (part `handle handle-seam`, `seam-drag` toggle). Dragging moves the first slot's start (`moveBoundary`, clamped by the same rules as any edge). While dragging, the axis is **frozen** at its old origin and the wrap slot is drawn in two segments (tail at the head, `slot-tail`), so nothing jumps under the pointer; on release the axis re-anchors at the new first slot (one un-animated relayout). Crossing midnight (which changes slot order) is done via the editor time field.
+- **Daily, `origin="first"`**: the axis starts at the earliest slot; the wrapping slot is the last card. The edge at the axis start is the **seam** between the last and first slot and **is draggable** (part `handle handle-seam`, `seam-drag` toggle). Dragging moves the first slot's start (`moveBoundary`, clamped by the same rules as any edge). While dragging, the axis is **frozen** at its old origin and the wrap slot is drawn in two segments (tail at the head, `slot-tail`), so nothing jumps under the pointer; on release the axis re-anchors at the new first slot (one un-animated relayout). Crossing midnight (which changes slot order) is done via the editor time field.
 - **Daily, `origin="midnight"`**: axis 00:00-24:00; a slot wrapping over midnight is two segments sharing one slot id: the tail (`slot-tail`, `aria-hidden`, not focusable) shows the same card content, so the hours after midnight read as that slot continuing, never as an empty gap. The edge between the tail and the first real slot is the seam handle.
 - **Weekly**: always `midnight` axis; the head segment is the carry segment (`slot-carry`); there is **no seam** (the day boundary is fixed at 00:00), the first slot's start is an ordinary handle bounded below by 00:00.
 
@@ -296,7 +289,7 @@ Types in `config` and as attributes (where it makes sense). **Toggle convention*
 | `model.preview: (values, model, slot) => css` | `"preview": "<css background>"` with `{key}` interpolation of values (`"hsl({hue} 70% 55%)"`), or `"previewScale": { "field": "temp", "min": 5, "max": 30, "from": "#6d8fd6", "to": "#e5533b" }` (colour interpolation in `oklab` via `color-mix`). |
 | `model.summary: fn` | `"summary": "{temp} °C"` (`{key}` = value; a field's `unit`/`format` string is applied if `{key}` matches a field). |
 | `Field.format: fn` | `"format": "{value} K"` |
-| `modelFilter: fn` | `model.when`: `{ "from": "05:00", "to": "22:00" }` (may wrap midnight): the model is offered only for slots starting inside the window. xaqua day/night reels. Also `model.days: ["sat","sun"]` in weekly mode. |
+| `modelFilter: fn` | `model.when`: `{ "from": "05:00", "to": "22:00" }` (may wrap midnight): the model is offered only for slots starting inside the window. Also `model.days: ["sat","sun"]` in weekly mode. |
 | `preset.slots: fn` | `"slotsUrl": "/api/tropical/reef"` (GET, returns `Slot[]`) |
 | `storage: DayStorage` | `{ "type": "http" \| "local", ... }` |
 | `clock: fn` | `clockOffset` + `timezone` |
@@ -382,7 +375,7 @@ After `daysave`/`daydelete` fire, the adapter is called and `days` refreshed. Wi
 
 ## 7. Pure helpers (`dayrhythm/core`)
 
-DOM-free, side-effect-free, no globals: Node, workers, Deno, Bun. Immutable. Also `DayRhythm.core.*` in the IIFE build. Ships ESM and CJS (`dayrhythm-core.cjs`, so CommonJS servers such as xaqua-web's Express need no `import()`).
+DOM-free, side-effect-free, no globals: Node, workers, Deno, Bun. Immutable. Also `DayRhythm.core.*` in the IIFE build. Ships ESM and CJS (`dayrhythm-core.cjs`, so CommonJS servers need no `import()`).
 
 ### 7.1 Time
 
@@ -395,7 +388,7 @@ weekdayOf(at: Date, opts?: ClockOpts): Weekday
 type ClockOpts = { utcOffsetMinutes?: number; timeZone?: string }
 ```
 
-`Date` with no options = the runtime's local time. `utcOffsetMinutes` (e.g. `+120`) or `timeZone` interprets the instant in the device's zone (replaces xaqua's `tzOffsetMinutes` plumbing).
+`Date` with no options = the runtime's local time. `utcOffsetMinutes` (e.g. `+120`) or `timeZone` interprets the instant in the device's zone.
 
 ### 7.2 Daily slots
 
@@ -423,7 +416,7 @@ pushBoundary(slots, id, toMinutes, opts?: { snap?; minGap?; cyclic? }): { slots;
 type ActiveInfo = { slot: Slot; index: number; start: number; end: number; elapsed: number; remaining: number };
 ```
 
-`at`: minutes (float, reduced mod 1440), `'HH:MM'`/`'HH:MM:SS'`, or `Date`. `null` only for an empty day.
+`at`: minutes (float, reduced mod 1440), `'HH:MM'`/`'HH:MM:SS'`, or `Date`. `null` only for a day without valid slots (slots with an invalid time are skipped).
 
 ### 7.4 Weekly helpers
 
@@ -451,7 +444,7 @@ orderedWeekdays(firstDay: Weekday): Weekday[]
 firstDayOfWeek(locale: string): Weekday
 ```
 
-`activeSlotAt` is overloaded on its first argument (array -> daily, week -> weekly), so callers of v0.1 are unaffected. `at` as `Date` derives the weekday with `weekdayOf(at, opts)`.
+`activeSlotAt` is overloaded on its first argument (array -> daily, week -> weekly), so callers of v0.1 are unaffected. `at` as `Date` derives the weekday with `weekdayOf(at, opts)`; an unknown `day` throws a `RangeError`.
 
 ### 7.5 Normative algorithms
 
@@ -482,7 +475,7 @@ activeSlotAt(week, at):
 
 ### 7.6 Conformance vectors
 
-Shipped as `test/vectors/active-slot.json` and `test/vectors/active-slot-week.json` (`{ slots|week, cases: [{ at, expect }] }`), used by the JS tests and by ports in other languages (the TV app is Java).
+Shipped as `test/vectors/active-slot.json` and `test/vectors/active-slot-week.json` (`{ slots|week, cases: [{ at, expect }] }`), used by the JS tests and by ports in other languages.
 
 Daily, slots `07:00 a, 19:30 b, 23:00 c`: 00:00 -> c (wrap); 06:59 -> c; 07:00 -> a (inclusive); 19:29 -> a; 19:30 -> b; 22:59 -> b; 23:00 -> c; 23:59 -> c. Single slot: always active. Float `419.99` is still the previous slot.
 
@@ -545,7 +538,7 @@ Range renders a native `<input type=range>` with an output; `input` while draggi
 
 ### 8.4 Model packs
 
-Every pack is a config object (section 13.3). Example (screen filter, from overlay-dimmer):
+Every pack is a config object (section 13.2). Example (screen filter):
 
 ```js
 { id: 'custom', label: 'Custom', defaults: { red: 20, bright: 40, temp: 1100 },
@@ -628,7 +621,7 @@ Rules: called on **structural changes only**, never during a drag or per frame; 
 | `editor-extra` | Bottom of the slot dialog (one instance; use `slotopen` to update). |
 | `empty` | Shown when a read-only day has no slots. |
 
-### 9.5 Example: overlay-dimmer icon, xaqua forecast icon
+### 9.5 Example: custom model icons
 
 ```js
 dimmer.styles = `.od-screen{display:inline-block;width:1.9rem;height:1.25rem;border:2px solid var(--dr-ink);border-radius:.3rem}`;
@@ -698,7 +691,7 @@ Stateful parts carry an extra part token (`::part(slot-active)`), because `::par
 
 ### 10.3 Built-in themes
 
-- **`organic`** (default): xaqua look. Asymmetric radii (`28px 28px 12px 28px` panels, `36px 36px 36px 12px` editor, rounded-top cards in horizontal), pill chips/buttons, blob spectrum strip. Light = xaqua `--app-*` (`#fbfefb`, `#e2f0e9`, `#163e38`, `#57716b`, `#146b59`, `#cbded4`); dark = xaqua dark (`#193730`, `#23453c`, `#edf7ef`, `#b0c8bb`, `#a6dfc5`, `#38574b`).
+- **`organic`** (default): Asymmetric radii (`28px 28px 12px 28px` panels, `36px 36px 36px 12px` editor, rounded-top cards in horizontal), pill chips/buttons, rounded spectrum bar. Light = (`#fbfefb`, `#e2f0e9`, `#163e38`, `#57716b`, `#146b59`, `#cbded4`); dark = (`#193730`, `#23453c`, `#edf7ef`, `#b0c8bb`, `#a6dfc5`, `#38574b`).
 - **`neutral`**: system fonts, 8px radii, grey palette, blue accent (`#2563eb` / `#60a5fa` dark), thin borders, no shadow.
 - **`flat`**: square corners, no card borders, solid tints, high-contrast focus ring; base for `forced-colors`.
 - **`none`**: headless. Only the `structure` rules (layout, positioning, hit areas, `<dialog>` behaviour). No colours, radii, fonts; pair with `classes`.
@@ -801,50 +794,19 @@ Pointer Events only, `setPointerCapture`, `touch-action: none` on handles only (
 
 - **No build step to use it**: `src/` is plain ES2020 modules with explicit `.js` imports; CSS lives in JS template strings.
 - **Single file for `<script>` use**: `dist/dayrhythm.min.js` (IIFE, global `DayRhythm`).
-- **Size targets (min+gzip)**: core <= 3 KB; element bundle (element + core + weekly + `en` + `it` + 4 themes) <= 20 KB, hard CI limit 26 KB; `react` wrapper <= 1.5 KB; each pack <= 2 KB, not in the bundle. Locale `it` and themes are separate entries for tree shaking.
-- **TypeScript**: hand-written `types/*.d.ts` (authoritative), source checked by `tsc --noEmit --checkJs`.
-- **Runtime dependencies**: zero. Dev only: `esbuild`, `typescript`, Playwright, `node:test`. Peer (optional): `react >= 18` for `dayrhythm/react`.
+- **Size targets (min+gzip)**: core <= 4.5 KB; element bundle (element + core + weekly + `en` + `it` + 4 themes) <= 37 KB, hard CI limit 40 KB; `react` wrapper <= 2 KB; each pack <= 2 KB, not in the bundle. Locale `it` and themes are separate entries for tree shaking.
+- **TypeScript**: hand-written `types/*.d.ts` (authoritative).
+- **Runtime dependencies**: zero. Dev only: `esbuild` (through `npx`), `node:test`. Peer (optional): `react >= 18` for `dayrhythm/react`.
 
-### 13.2 Layout
-
-```
-dayrhythm/                          # github.com/MadeinTaly/dayrhythm
-  package.json  LICENSE(MIT)  README.md  CHANGELOG.md
-  docs/API.md
-  src/
-    index.js  element.js
-    core/  index.js time.js slots.js active.js week.js validate.js
-    ui/    render.js drag.js dialog.js fields.js presets.js week-bar.js clock.js a11y.js config.js
-    i18n/  index.js en.js it.js
-    styles/ structure.js base.js themes.js
-    storage.js                      # local + http adapters
-  react/  index.js  DayRhythm.js    # dayrhythm/react (no top-level DOM access)
-  types/  index.d.ts core.d.ts storage.d.ts react.d.ts
-  schema/ config.schema.json
-  packs/                            # importable model packs (config objects), one file each
-    index.js  light-scenes.js  aquarium-reef.js  screen-filter.js  thermostat.js  irrigation.js
-    blinds.js  pool-pump.js  ev-charging.js  grow-light.js  office-hours.js  water-heater.js
-    ventilation.js  pet-feeder.js  presence-simulation.js  garden-lighting.js  sleep-wake.js
-  examples/                         # one demo page per pack + gallery + feature demos
-    index.html                      # gallery: pack picker, theme/locale/mode switcher, live JSON config editor
-    packs/<pack-id>.html            # minimal page per pack (CDN-free, imports ../../src)
-    daily-minimal.html  weekly.html  tailwind.html  json-only.html  live-mode.html  react/ (Vite)
-  dist/                             # generated, published to npm
-    dayrhythm.js  dayrhythm.min.js  dayrhythm-core.js  dayrhythm-core.cjs
-  test/  vectors/active-slot.json active-slot-week.json  core/*.test.js  ui/*.spec.js
-  scripts/ build.mjs  size-check.mjs  packs-json.mjs   # emits packs/*.json (function-free) for non-JS consumers
-  packages/ha-card/                 # phase 3
-```
-
-### 13.3 Packs
+### 13.2 Packs
 
 A pack is `export default { id, title, description, models, presets?, messages?, ...defaults }`: a valid partial `config` (JSON-serialisable; JS only for optional `preview` functions). Use: `el.config = pack`, or `el.config = mergeConfig(pack, mine)` (`mergeConfig` exported: deep merge, arrays replace). `dayrhythm/packs` exports `{ packs }` (id -> pack) and each pack is also importable by path (`dayrhythm/packs/thermostat`); `scripts/packs-json.mjs` emits function-free `.json` twins. Each pack has its demo page under `examples/packs/`. `messages` include `en` and `it` labels.
 
 | Pack id | Use case | Models (ids) | Editable fields | Presets | Default mode |
 |---|---|---|---|---|---|
 | `light-scenes` | Smart lamp / mood lighting | `sunrise`, `day`, `sunset`, `evening`, `night`, `moonlight`, `off` | `brightness`, `kelvin` on `custom` | Standard, Early bird, Night owl | daily |
-| `aquarium-reef` | Reef aquarium lamp (xaqua) | `dawn`, `morning`, `midday`, `afternoon`, `dusk`, `moon`, `off`, `storm` | `white`, `blue`, `power` on `custom` | Reef, FOWLR, Planted, Acclimation | daily |
-| `screen-filter` | Warm/dim TV or monitor filter (overlay-dimmer) | `off`, `soft`, `evening`, `cinema`, `night`, `deep`, `custom` | `red`, `bright`, `temp` | Movie, Early, Late | daily |
+| `aquarium-reef` | Reef aquarium lamp | `dawn`, `morning`, `midday`, `afternoon`, `dusk`, `moon`, `off`, `storm` | `white`, `blue`, `power` on `custom` | Reef, FOWLR, Planted, Acclimation | daily |
+| `screen-filter` | Warm/dim TV or monitor filter | `off`, `soft`, `evening`, `cinema`, `night`, `deep`, `custom` | `red`, `bright`, `temp` | Movie, Early, Late | daily |
 | `thermostat` | Heating/cooling setpoints | `away`, `eco`, `comfort`, `boost`, `manual` | `temp` (5-30, 0.5) on `manual` | Office, Home all day, Holiday | weekly |
 | `irrigation` | Garden watering | `off`, `water` | `zone` (select), `flow` (%) | Summer, Spring/Autumn | weekly |
 | `blinds` | Shutters / blinds | `open`, `half`, `closed`, `tilt`, `sun-shade` | `position` (0-100), `tilt` (0-90) | Summer heat, Winter, Vacation | weekly |
@@ -861,30 +823,11 @@ A pack is `export default { id, title, description, models, presets?, messages?,
 
 The list is the initial set of 16; more are accepted as contributions. Every pack must ship: models with `icon` and preview colours, `en` + `it` messages, at least two presets, the demo page, and a test that `exportConfig` round-trips through the JSON Schema.
 
-### 13.4 `exports`
-
-```json
-{
-  ".":          { "types": "./types/index.d.ts",   "default": "./src/index.js" },
-  "./element":  { "types": "./types/index.d.ts",   "default": "./src/element.js" },
-  "./core":     { "types": "./types/core.d.ts",    "import": "./src/core/index.js", "require": "./dist/dayrhythm-core.cjs" },
-  "./storage":  { "types": "./types/storage.d.ts", "default": "./src/storage.js" },
-  "./react":    { "types": "./types/react.d.ts",   "default": "./react/index.js" },
-  "./packs":    "./packs/index.js",
-  "./packs/*":  "./packs/*.js",
-  "./locales/*": "./src/i18n/*.js",
-  "./config.schema.json": "./schema/config.schema.json",
-  "./dist/*":   "./dist/*"
-}
-```
-
-`unpkg`/`jsdelivr` fields point at `dist/dayrhythm.min.js`. `dayrhythm/element` exports the class without registering.
-
-### 13.5 Browser support
+### 13.3 Browser support
 
 Evergreen browsers (custom elements v1, shadow DOM, `<dialog>`, constructed stylesheets, `ResizeObserver`, Pointer Events, `ElementInternals` for form association - feature-detected, `Intl.Locale.getWeekInfo` optional with fallback). No polyfills.
 
-### 13.6 Credits and donation
+### 13.4 Credits and donation
 
 - README top section and the component footer credit: "Made with dayrhythm" links to `https://github.com/MadeinTaly/dayrhythm`.
 - Next to it (default `credits: true`) a discreet "Support the project" link to `https://gt.1471995.xyz` (`donate` message, part `credits-donate`). Purely optional; both open with `target="_blank" rel="noopener"`. `credits: "minimal"` removes the donation link, `credits: false` removes everything. The library never makes network requests for this (plain links); MIT does not require attribution. README states the same and repeats the optional donation.
@@ -964,7 +907,7 @@ Angular: `CUSTOM_ELEMENTS_SCHEMA`, `[config]`/`[value]` bind as properties, `(ch
 
 ## 15. Versioning and evolution
 
-- **SemVer.** `0.x` until both apps run on it in production; then `1.0.0`.
+- **SemVer.** `0.x` until the API settles; then `1.0.0`.
 - **Public API surface** (breaking = major): tag name, attributes/config keys and semantics, properties, methods and signatures, event names and `detail` shapes, `classes` keys, `part` names, `--dr-*` names, i18n keys, slot and week wire formats, `core` exports, `exports` map, JSON Schema (removal/rename of keys), pack ids and model ids of shipped packs.
 - **Minor**: new optional attributes/config keys/events/parts/classes keys/variables/i18n keys/themes/packs/field types; new optional `detail` fields; new optional slot fields; visual refinements of themes.
 - **Patch**: fixes with no contract change.
@@ -972,232 +915,3 @@ Angular: `CUSTOM_ELEMENTS_SCHEMA`, `[config]`/`[value]` bind as properties, `(ch
 - **Deprecation**: one minor with a single `console.warn` per session naming the replacement, removal at the next major.
 - Conformance vectors are versioned with the library; changing them is a major.
 - `DayRhythm.version` / `DayRhythmElement.version` expose the version.
-
----
-
-## 16. Migration notes
-
-### 16.1 xaqua-web (`slotmachine.js`, 565 lines -> ~50 lines of glue)
-
-Server keeps `slotModels.js`, `composeSchedule`, the two-phase protocol and `/api/schedule/*`. The host page keeps its own Apply button and reacts to `change`.
-
-```js
-import 'dayrhythm';
-const el = document.querySelector('day-rhythm');
-const SM = window.__SM__;
-
-el.config = {
-  locale: 'it', editor: 'quick', rename: false, add: false, randomize: true,
-  messages: { nowLabel: 'Ora lampada', title: 'Il ritmo della luce' },
-  models: flattenReels(SM.models).map(m => ({            // reel -> model.when window replaces bandForTime duplication
-    id: m.id, label: m.label, icon: m.emoji, off: m.type === 'off', when: reelWindow(m.reel), meta: { type: m.type },
-    preview: colorPreview(m) })),
-  presets: [...SM.presets.map(toPreset),
-            { id: 'reef', label: 'Tropicale', slotsUrl: '/api/schedule/tropical/reef?format=slots' },
-            { id: 'atoll', label: 'Atollo',    slotsUrl: '/api/schedule/tropical/atoll?format=slots' }],
-  storage: { type: 'http', url: '/api/schedule/daypresets' },      // server adapts to {id,name,slots}
-  load:  { url: '/api/schedule/reels?format=slots' },
-};
-el.renderers = { modelIcon: ({ model, slot }) => model.meta.type === 'auto' ? model.icon + (autoForecastEmoji(slot.time) || '') : null };  // JS-only override
-el.syncClock((await (await fetch('/api/lampinfo')).json()).time);                                // replaces loadLampClock
-```
-
-Notes: `/api/schedule/compose` currently expects `{selection, depth}`; either the server accepts the new slot array (recommended, small mapper server-side) or a `change` listener maps client-side. `preview: colorPreview(m)` may need the JS function form since colour depends on the resolved lamp profile. Theme mapping block from 10.4. Suggestions strip goes into `slot="header"`. The wizard is dropped (16.3). Server: `getCurrentTransition`/`wledScheduler` use `require('dayrhythm/core').activeSlotAt(slots, new Date(), { utcOffsetMinutes })`. `schedule.css` `sm-*` rules are deleted.
-
-### 16.2 overlay-dimmer (`remote.html` schedule section, ~330 lines -> ~40 lines of glue)
-
-```js
-el.config = { ...screenFilterPack, locale: lang, maxSlots: 12,
-  load:  { url: '/api/schedule', /* server returns {slots} */ },
-  storage: { type: 'http', url: '/api/days' } };          // or JS adapter mapping its {name, delete:true} protocol
-el.renderers = { modelIcon: screenIconRenderer };          // 9.5; .od-screen CSS via el.styles
-applyButton.onclick = () => api('/api/schedule', { enabled: true, slots: toWire(el.value) });   // host-side button
-// toWire: s => ({ time, label, model, ...s.values, on: s.model !== 'off' });  fromWire is the inverse.
-```
-
-The TV app (Java) keeps its wire format: `toWire`/`fromWire` is the only adapter, and `test/vectors/active-slot.json` verifies its active-slot logic. `sched-on` stays in the host page next to its own Apply button. `confirm()`/`prompt()` are replaced by built-in dialogs. Tailwind `sm-*`/`od-screen` rules in `input.css` are deleted. As overlay-dimmer builds Tailwind, it may use `render="light"` + `classes` instead of theme variables.
-
-### 16.3 Deliberate differences from the existing implementations
-
-- No Apply bar, staged/live mode or dirty tracking in the library (owner decision, rev 0.3): the host app owns its Apply button.
-- The seam is draggable (was not); daily drag clamping now accounts for the wrap across midnight (the old code ignored `last - first` gap across midnight).
-- Unknown model ids are preserved and shown (was: replaced by the first model).
-- Time edit field added (keyboard/mobile alternative; crossing midnight).
-- Breakpoint uses component width (was viewport `matchMedia`).
-- Picker tiles are a radiogroup (was `aria-pressed` buttons); dialogs are native `<dialog>`.
-- Saved days UI: dialog for name; xaqua's multi-row wizard dropped (compose on the timeline, then "Save this day"). Slot labels never interpreted as HTML.
-- No slot cap by default (overlay-dimmer used 12: set `maxSlots: 12`).
-
----
-
-## 17. Home Assistant Lovelace card (phase 3, outline)
-
-Separate package `packages/ha-card` (`dayrhythm-card`), bundles the IIFE (one file for HACS).
-
-- `type: custom:dayrhythm-card`; wraps `<day-rhythm>` inside its own shadow root (works because styling is variable/part based).
-- **Config is the same JSON `config`** expressed in YAML plus HA keys:
-  ```yaml
-  type: custom:dayrhythm-card
-  entity: input_text.heating_schedule       # or a sensor/climate attribute holding the JSON value
-  attribute: schedule
-  write: { service: script.set_heating_schedule }   # called with { value, resolved }; or entity_service: input_text.set_value
-  pack: thermostat                          # bundled pack id (16 packs), merged under the YAML
-  week: top
-  models: [ ... ]   # only the JSON subset: preview strings/previewScale, summary templates, when windows
-  clock: { entity: sensor.device_time }     # -> syncClock
-  ```
-- Theming maps `--dr-*` to HA variables (`--card-background-color`, `--primary-text-color`, `--secondary-text-color`, `--primary-color`, `--divider-color`); language from `hass.locale.language`; first day from `hass.locale.first_weekday`.
-- `set hass(h)` re-reads the entity and updates `value` unless the user is editing; the host calls `hass.callService` on `change`. `getConfigElement()` visual editor (entity picker, pack picker, models list), `getStubConfig()`, `getCardSize()`.
-- Saved days via `hass.callWS` collection or the `local` adapter. Phases: 3a read/write one entity + packs, 3b visual editor, 3c saved days + HACS metadata.
-
----
-
-## 18. Decisions and open points
-
-### 18.1 Owner decisions applied (revision 0.2)
-
-| # | Decision | Where |
-|---|---|---|
-| 1 | ~~Staged mode + Apply bar~~ removed in rev 0.3 (host app owns Apply). Tailwind-style styling: `classes` per part, plus `::part()` and variables. | 4.2, 5, 9.1, 10 |
-| 2 | Seam (last->first) is draggable, with frozen-axis drag and `seam-drag` toggle. | 4.3, 7.2, 12.1 |
-| 3 | Weekly schedules in v1: optional week bar (top/bottom/off), locale-aware first day, prev/next, per-day slots or saved-day refs, copy-to, weekly `activeSlotAt` with carry-over; daily stays a plain array. | 3.4, 4.2, 6, 7.4-7.6 |
-| 4 | No slot limit by default; `maxSlots` still configurable. | 3.2, 4.2 |
-| 5 | 16 model packs under `packs/` with demo pages under `examples/`. | 13.2, 13.3 |
-| 6 | Repo `github.com/MadeinTaly/dayrhythm`, MIT; credits link to repo; optional donation link `https://gt.1471995.xyz` in README and credits area, removable. | 13.6, 4.2 |
-| 7 | Everything configurable; ONE JSON `config` (attribute/property/script child) with JS-only function overrides and JSON equivalents; 12h/24h, flat theme, messages, renderers; first-class React wrapper; Vue/Svelte notes. | 4, 8, 14 |
-
-### 18.2 Design corrections made while applying them
-
-- The v0.1 toggles `presets` and `days` collided with the `presets`/`days` **data** keys once everything became a single config object. Renamed to `showPresets` / `showDays` (attributes `show-presets` / `show-days`).
-- Weekly mode cannot reuse the per-day cyclic wrap: day boundaries are fixed at 00:00 and slots carry over between days, hence the carry segment and the no-seam rule.
-- Tailwind classes cannot cross a shadow root, so `render="light"` (and `inherit-styles`) exist; a plain `classes` option alone would have been silently ineffective in shadow mode.
-
-### 18.3 Remaining open points (need a product choice, defaults proposed)
-
-1. **Editing a linked (ref) day**: proposed detach-on-edit (copy-on-write). Alternative: edit the saved day itself (affects every weekday that links it). Which is expected?
-2. **Empty weekday** = carry on previous day's last slot (proposed). Alternative: an empty day means "off/no schedule". Which model for thermostats and irrigation?
-3. **Date exceptions** (holidays, one-off overrides) are out of v1; confirm it is acceptable to defer.
-4. **Transitions between slots** (xaqua `DeltaSeconds`, seconds-level effects): still only a reserved `transition` field, no UI in v1.
-5. **`week: auto`** shows the bar iff the value is weekly. Should a `week="top"` with a daily array auto-convert the array into all seven days on first edit (proposed: yes, the array becomes the same day on all 7 weekdays, silently, at load)?
-6. **Donation link visible by default** (`credits: true`): confirm this is desired over "credit only" default, since it appears in every embedding app.
-7. **Pack scope**: 16 packs listed; confirm the field ranges (e.g. EV current 6-32 A, boiler 30-70 C) or mark them as illustrative.
-8. **Locale coverage**: `en` and `it` at launch; keys in section 11 are frozen for 1.0.
-
----
-
-## Appendix A - TypeScript types (condensed; authoritative copy in `types/index.d.ts`)
-
-```ts
-export interface Slot { id?: string; time: string; model: string; label?: string; values?: Record<string, unknown>;
-  locked?: boolean | Array<'time' | 'remove' | 'label' | 'model'>; [extra: string]: unknown }
-export interface Day { id: string; name: string; slots: Slot[] }
-export type Weekday = 'mon'|'tue'|'wed'|'thu'|'fri'|'sat'|'sun';
-export type DayRef = { ref: string };
-export type WeekValue = { week: Partial<Record<Weekday, Slot[] | DayRef>> };
-export type ResolvedWeek = Record<Weekday, Slot[]>;
-export type Value = Slot[] | WeekValue;
-
-export interface Preset { id: string; label: string; icon?: string; group?: string;
-  slots?: Slot[] | (() => Slot[] | Promise<Slot[]>); slotsUrl?: string }
-export interface Model { id: string; label?: string; icon?: string | { src: string };
-  preview?: string | ((v: any, m: Model, s: Slot) => string);
-  previewScale?: { field: string; min: number; max: number; from: string; to: string };
-  off?: boolean; defaults?: Record<string, unknown>; fields?: Field[];
-  summary?: string | ((v: any, m: Model, s: Slot) => string); group?: string; hint?: string;
-  when?: { from: string; to: string }; days?: Weekday[]; classes?: string | string[]; meta?: unknown }
-export type Field =
-  | { key: string; type: 'range' | 'number'; label?: string; default?: number; min?: number; max?: number; step?: number; unit?: string; format?: string | ((v: number) => string); accent?: string }
-  | { key: string; type: 'select'; label?: string; default?: string | number; options: Array<{ value: string | number; label: string }>; accent?: string }
-  | { key: string; type: 'toggle'; label?: string; default?: boolean; accent?: string }
-  | { key: string; type: 'color'; label?: string; default?: string; accent?: string };
-
-export type Http = { url: string; method?: string; headers?: Record<string, string>; credentials?: RequestCredentials };
-export type PartKey = 'root' | 'header' | 'toolbar' | 'footer' | 'weekBar' | 'weekTab' | 'weekTabSelected' | 'slot' | 'slotActive' | /* ... one per part in 10.2 */ string;
-
-export interface Config {
-  $schema?: string; value?: Value; name?: string;
-  models?: Model[]; presets?: Preset[]; days?: Day[];
-  load?: Http;
-  storage?: { type: 'local'; key: string } | ({ type: 'http' } & Http) | DayStorage;
-  minGap?: number; snap?: number; minSlots?: number; maxSlots?: number | null;
-  origin?: 'first' | 'midnight'; seamDrag?: boolean; orientation?: 'auto' | 'horizontal' | 'vertical'; breakpoint?: number;
-  add?: boolean; remove?: boolean; rename?: boolean; timeEdit?: boolean; showPresets?: boolean; showDays?: boolean;
-  spectrum?: boolean; nowLine?: boolean; clockOffset?: number; timezone?: string; timeFormat?: '24h' | '12h';
-  editor?: 'auto' | 'quick' | 'full'; randomize?: boolean; readonly?: boolean; disabled?: boolean; labelMax?: number; touchHold?: number;
-  week?: 'auto' | 'top' | 'bottom' | 'off'; day?: Weekday; firstDay?: 'auto' | Weekday;
-  weekPreview?: boolean; weekCopy?: boolean; linkDays?: boolean;
-  theme?: 'organic' | 'neutral' | 'flat' | 'none'; colorScheme?: 'auto' | 'light' | 'dark'; locale?: string;
-  messages?: Record<string, string>; classes?: Partial<Record<PartKey, string | string[]>>;
-  render?: 'shadow' | 'light'; inheritStyles?: boolean; styles?: string;
-  credits?: boolean | 'minimal';
-  // JS-only overrides (ignored by exportConfig):
-  renderers?: Renderers; modelFilter?: (slot: Slot, models: Model[]) => Model[]; clock?: () => number | Date;
-}
-
-export interface DayStorage { list(): Promise<Day[]> | Day[]; save(d: { name: string; slots: Slot[] }): Promise<Day> | Day; remove(id: string): Promise<void> | void }
-
-export type InvalidReason = 'min-gap' | 'max-slots' | 'min-slots' | 'duplicate-time' | 'locked';
-export interface Issue { id?: string; day?: Weekday; code: InvalidReason | 'unknown-model' | 'time-format' | 'missing-ref'; message: string }
-export interface ClockOpts { utcOffsetMinutes?: number; timeZone?: string }
-export interface ActiveInfo { slot: Slot; index: number; start: number; end: number; elapsed: number; remaining: number }
-export interface WeekActiveInfo extends ActiveInfo { day: Weekday; dayOffset: number }
-
-export interface ChangeDetail { value: Value; resolved: Slot[] | ResolvedWeek; previous: Value; id?: string; day?: Weekday; detached?: boolean;
-  source: 'drag'|'keyboard'|'model'|'values'|'label'|'time'|'add'|'remove'|'preset'|'day'|'copy'|'randomize'|'api' }
-export interface DayRhythmEventMap {
-  input: CustomEvent<ChangeDetail>; change: CustomEvent<ChangeDetail>;
-  dayview: CustomEvent<{ day: Weekday; previous: Weekday }>;
-  dayselect: CustomEvent<{ kind: 'preset' | 'day'; id: string; slots: Slot[]; day?: Weekday }>;
-  daysave: CustomEvent<{ name: string; slots: Slot[]; waitUntil(p: Promise<unknown>): void }>;
-  daydelete: CustomEvent<{ day: Day; waitUntil(p: Promise<unknown>): void }>;
-  slotopen: CustomEvent<{ id: string }>; slotclose: CustomEvent<{ id: string }>;
-  slotinvalid: CustomEvent<{ reason: InvalidReason; id?: string; limit?: number }>;
-  error: CustomEvent<{ source: 'preset' | 'storage' | 'load' | 'config' | 'render'; error: unknown }>;
-  ready: CustomEvent<{}>;
-}
-
-export class DayRhythmElement extends HTMLElement {
-  static version: string; static define(tag?: string): void;
-  value: Value; config: Config; models: Model[]; presets: Preset[]; days: Day[]; storage: Config['storage'];
-  renderers: Renderers; messages: Record<string, string>; classes: Config['classes']; modelFilter: Config['modelFilter']; clock: Config['clock'];
-  readonly now: number; readonly nowDay: Weekday; readonly resolvedOrientation: 'horizontal' | 'vertical';
-  readonly editing: string | null; readonly weekMode: boolean;
-  addSlot(partial?: Partial<Slot>, opts?: { day?: Weekday; edit?: boolean }): Slot | null;
-  removeSlot(id: string): boolean; updateSlot(id: string, patch: Partial<Slot>): Slot | null; moveSlot(id: string, time: string): boolean;
-  setValue(v: Value): void; setDay(slots: Slot[]): void;
-  getValue(opts?: { compact?: boolean; resolve?: boolean }): Value; getDay(day?: Weekday): Slot[]; getWeek(opts?: { resolve?: boolean }): WeekValue | ResolvedWeek | null;
-  getSlot(id: string): Slot | null; activeSlot(at?: string | number | Date | { day: Weekday; time: string | number }): Slot | null;
-  selectDay(d: Weekday): void; prevDay(): void; nextDay(): void;
-  copyDay(from: Weekday, to: Weekday[] | 'weekdays' | 'weekend' | 'all', opts?: { newIds?: boolean }): boolean;
-  assignDay(day: Weekday, slotsOrRef: Slot[] | DayRef): boolean;
-  openEditor(id: string): void; closeEditor(): void; focusSlot(id: string): void;
-  syncClock(t: string | Date | number | { day: Weekday; time: string }): void;
-  validate(): Issue[]; randomize(filter?: (m: Model, s: Slot) => boolean): void;
-  configure(partial: Config): void; reloadConfig(): void; exportConfig(opts?: { includeValue?: boolean }): Config;
-  addEventListener<K extends keyof DayRhythmEventMap>(t: K, l: (e: DayRhythmEventMap[K]) => void, o?: boolean | AddEventListenerOptions): void;
-}
-declare global { interface HTMLElementTagNameMap { 'day-rhythm': DayRhythmElement } }
-```
-
-## Appendix B - one JSON config, all keys with defaults
-
-```json
-{
-  "$schema": "https://unpkg.com/dayrhythm/schema/config.schema.json",
-  "value": [ { "time": "07:00", "model": "on" }, { "time": "22:00", "model": "off" } ],
-  "name": "",
-  "models": [ { "id": "on", "label": "On", "preview": "#f5c542" }, { "id": "off", "label": "Off", "off": true } ],
-  "presets": [], "days": [],
-  "load": null, "storage": null,
-  "minGap": 5, "snap": 5, "minSlots": 1, "maxSlots": null,
-  "origin": "first", "seamDrag": true, "orientation": "auto", "breakpoint": 640,
-  "add": true, "remove": true, "rename": true, "timeEdit": true,
-  "showPresets": true, "showDays": true, "spectrum": true, "nowLine": true,
-  "clockOffset": 0, "timezone": null, "timeFormat": "24h",
-  "editor": "auto", "randomize": false, "readonly": false, "disabled": false, "labelMax": 40, "touchHold": 300,
-  "week": "auto", "day": null, "firstDay": "auto", "weekPreview": true, "weekCopy": true, "linkDays": false,
-  "theme": "organic", "colorScheme": "auto", "locale": null,
-  "messages": {}, "classes": {}, "render": "shadow", "inheritStyles": false, "styles": null,
-  "credits": true
-}
-```

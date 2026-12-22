@@ -1,6 +1,7 @@
 // Pure (DOM-free) parts of the UI layer. The element itself is not instantiated here: no DOM in plain Node.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { mergeConfig, jsonSafe, parseAttr, defaults, ATTRS, KNOWN } from '../../src/ui/config.js';
 import { makeT, locales } from '../../src/i18n/index.js';
 import { buildLayout, pieceAt, axisFraction, gradientStops } from '../../src/ui/layout.js';
@@ -15,6 +16,8 @@ test('importing the element module in Node does not throw (SSR-safe)', async () 
   assert.equal(typeof m.DayRhythmElement, 'function');
   const idx = await import('../../src/index.js');
   assert.ok(idx.core.activeSlotAt);
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.equal(idx.version, pkg.version, 'src/version.js must match package.json');
 });
 
 test('config: attribute parsing follows the toggle convention', () => {
@@ -192,4 +195,15 @@ test('readableInk picks dark text on light colours and light text on dark ones',
   assert.equal(readableInk('linear-gradient(red, blue)'), null);
   assert.equal(readableInk('color-mix(in oklab, red, blue)'), null);
   assert.equal(readableInk(undefined), null);
+});
+
+test('shipped code avoids ?? and ?. (syntax errors before Chrome 80)', () => {
+  const root = new URL('../../', import.meta.url);
+  for (const dir of ['src/', 'packs/', 'themes/', 'icons/', 'react/', 'dist/']) {
+    for (const f of readdirSync(new URL(dir, root), { recursive: true })) {
+      if (!/\.c?js$/.test(f)) continue;
+      const code = readFileSync(new URL(dir + f, root), 'utf8');
+      assert.ok(!/\?\?|\?\.[A-Za-z_$[(]/.test(code), dir + f);
+    }
+  }
 });

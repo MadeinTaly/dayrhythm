@@ -90,3 +90,15 @@ test('orderedWeekdays / firstDayOfWeek', () => {
   assert.equal(firstDayOfWeek('en-US'), 'sun');
   assert.equal(firstDayOfWeek('zz-invalid-locale-'), 'mon');
 });
+
+test('nextChange: weekdays sharing one saved day move on from the right weekday', () => {
+  const shared = { week: { mon: { ref: 'd1' }, tue: { ref: 'd1' } } };
+  const n = nextChange(shared, { day: 'tue', time: '07:00' }, { days });
+  assert.deepEqual([n.slot.id, n.day, n.inMinutes], ['s', 'tue', 660]);
+  const last = nextChange(shared, { day: 'tue', time: '19:00' }, { days });
+  assert.deepEqual([last.slot.id, last.day], ['r', 'mon']);
+});
+
+test('an unknown weekday throws', () => {
+  assert.throws(() => activeSlotAt({ week: { mon: [S('a', '07:00')] } }, { day: 'monday', time: '08:00' }), RangeError);
+});

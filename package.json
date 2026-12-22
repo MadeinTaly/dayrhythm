@@ -1,6 +1,6 @@
 {
   "name": "dayrhythm",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Zero-dependency web component for editing a 24-hour cyclic schedule of time slots, daily or weekly.",
   "keywords": ["web-component", "custom-element", "schedule", "timeline", "scheduler", "24-hour", "weekly", "smart-home", "thermostat", "react"],
   "license": "MIT",
@@ -35,7 +35,7 @@
   "scripts": {
     "test": "node --test \"test/**/*.test.js\"",
     "build": "node scripts/build.mjs",
-    "size": "node scripts/size-check.mjs",
+    "size": "node scripts/size-check.mjs --strict",
     "packs:json": "node scripts/packs-json.mjs",
     "serve": "node scripts/serve.mjs",
     "check": "npm run test && npm run build && npm run size"

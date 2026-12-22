@@ -2,7 +2,7 @@
 import { parseTime } from '../core/time.js';
 import { isLocked, clone } from '../core/slots.js';
 import { WEEKDAYS } from '../core/time.js';
-import { defaultValues, modelPreview, modelsFor } from './model.js';
+import { defaultValues, modelPreview, modelsFor, readableInk } from './model.js';
 import { applyRendered, fillIcon } from './dom.js';
 import { buildField } from './fields.js';
 import { nameOf } from './render/track.js';
@@ -153,8 +153,11 @@ export function openEditor(el, id) {
       const custom = el._renderer('modelOption', { model: m, selected, slot: clone(s), t, preview: modelPreview(m, el.modelIndex(m.id), defaultValues(m), s) });
       if (!applyRendered(btn, custom)) {
         const sw = el._mk('span', 'model-icon', { class: 'dr-model-swatch' });
-        sw.style.background = modelPreview(m, el.modelIndex(m.id), s.model === m.id ? s.values : defaultValues(m), s);
+        const bg = modelPreview(m, el.modelIndex(m.id), s.model === m.id ? s.values : defaultValues(m), s);
+        sw.style.background = bg;
         if (m.off) sw.dataset.off = '';
+        // Relative colour covers color-mix() previews; the browser drops it for gradients.
+        else sw.style.color = readableInk(bg) || `oklch(from ${bg} clamp(0,(.62 - l)*1000,1) 0 0)`;
         fillIcon(sw, m.icon);
         btn.append(sw, el._mk('span', 'model-label', { text: el.label(m, m.id) }));
         if (m.hint) btn.title = m.hint;

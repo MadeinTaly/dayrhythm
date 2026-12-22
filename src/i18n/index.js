@@ -13,12 +13,6 @@ export const locales = {
   get: (code) => table[code],
 };
 
-/** Resolves `xx-YY` -> `xx` -> `en`. */
-export function pickLocale(code) {
-  const c = String(code || 'en').toLowerCase();
-  return { full: table[c] || null, base: table[c.split('-')[0]] || null };
-}
-
 /**
  * Builds t(key, vars). Order: config messages (per-locale table, then flat) -> locale -> en.
  * `messages` may be flat ({key: string}) or per-locale ({it: {key: string}}).

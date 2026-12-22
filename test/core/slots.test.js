@@ -108,3 +108,14 @@ test('pushBoundary: pushes neighbours instead of stopping, never reorders', asyn
   assert.equal(r.slots[1].time, '12:30');
   assert.equal(r.slots[2].time, '13:00');
 });
+
+test('a slot with an invalid time is skipped, not fatal', () => {
+  const bad = { id: 'z', time: '7:5', model: 'x' };
+  const good = [{ id: 'a', time: '07:00', model: 'x' }, { id: 'b', time: '20:00', model: 'x' }];
+  const slots = [good[0], bad, good[1]];
+  assert.equal(activeSlotAt(slots, '08:00').slot.id, 'a');
+  assert.equal(nextChange(slots, '08:00').slot.id, 'b');
+  assert.equal(activeSlotAt([bad], '08:00'), null);
+  assert.equal(nextChange([good[0], bad], '08:00'), null);
+  assert.equal(activeSlotAt({ week: { mon: slots } }, { day: 'mon', time: '08:00' }).slot.id, 'a');
+});

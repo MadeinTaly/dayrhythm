@@ -1,4 +1,4 @@
-/*! dayrhythm v0.8.2 | MIT | https://github.com/MadeinTaly/dayrhythm */
+/*! dayrhythm v0.9.0 | MIT | https://github.com/MadeinTaly/dayrhythm */
 var __defProp = Object.defineProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -6,7 +6,7 @@ var __export = (target, all) => {
 };
 
 // src/version.js
-var VERSION = "0.8.2";
+var VERSION = "0.9.0";
 
 // src/core/time.js
 var WEEKDAYS = Object.freeze(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
@@ -81,7 +81,7 @@ function genId() {
 }
 var clone = (o) => o === void 0 ? o : JSON.parse(JSON.stringify(o));
 function sortSlots(slots) {
-  return slots.map((s, i) => [s, i, tryParseTime(s.time)]).sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9) || a[1] - b[1]).map((e) => e[0]);
+  return slots.map((s, i) => [s, i, tryParseTime(s.time)]).sort((a, b) => (a[2] === null ? 1e9 : a[2]) - (b[2] === null ? 1e9 : b[2]) || a[1] - b[1]).map((e) => e[0]);
 }
 function normalizeDay(slots, opts) {
   const ids = !opts || opts.ids !== false;
@@ -89,7 +89,7 @@ function normalizeDay(slots, opts) {
 }
 function slotRanges(slots, opts) {
   const cyclic = !opts || opts.cyclic !== false;
-  const s = sortSlots(slots);
+  const s = sortSlots(slots).filter((x) => tryParseTime(x.time) != null);
   const n = s.length;
   return s.map((slot, index) => {
     const start = parseTime(slot.time);
@@ -148,7 +148,7 @@ function addSlotAt(slots, opts = {}) {
   return { slots: sortSlots([...sorted, added]), added };
 }
 function removeSlotById(slots, id, opts = {}) {
-  const minSlots = opts.minSlots ?? 1;
+  const minSlots = opts.minSlots == null ? 1 : opts.minSlots;
   const target = slots.find((s) => s.id === id);
   if (!target) return slots.slice();
   if (isLocked(target, "remove")) return { error: "locked" };
@@ -312,6 +312,7 @@ function weekRanges(value, days) {
 }
 function atToAbs(at, opts) {
   if (at instanceof Date) return { day: weekdayOf(at, opts), min: minutesOf(at, opts) };
+  if (!WEEKDAYS.includes(at.day)) throw new RangeError(`Invalid weekday "${at.day}"`);
   return { day: at.day, min: minutesOf(at.time, opts) };
 }
 function activeSlotAtWeek(value, at, opts = {}) {
@@ -344,7 +345,7 @@ function nextChangeWeek(value, at, opts = {}) {
   if (!info) return null;
   const all = entries(resolveWeek(value, opts.days));
   if (all.length < 2) return null;
-  const i = all.findIndex((e) => e.slot === info.slot);
+  const i = all.findIndex((e) => e.day === info.day && e.index === info.index);
   const next = all[(i + 1) % all.length];
   return { slot: next.slot, day: next.day, inMinutes: info.remaining };
 }
@@ -447,6 +448,7 @@ function activeSlotAtDay(slots, at, opts) {
   if (!slots || !slots.length) return null;
   const m = minutesOf(at, opts);
   const ranges = slotRanges(sortSlots(slots));
+  if (!ranges.length) return null;
   let idx = -1;
   for (let i = 0; i < ranges.length; i++) if (ranges[i].start <= m) idx = i;
   if (idx < 0) idx = ranges.length - 1;
@@ -457,8 +459,9 @@ function activeSlotAtDay(slots, at, opts) {
 function nextChangeDay(slots, at, opts) {
   if (!slots || slots.length < 2) return null;
   const m = minutesOf(at, opts);
-  const info = activeSlotAtDay(slots, m);
   const ranges = slotRanges(sortSlots(slots));
+  if (ranges.length < 2) return null;
+  const info = activeSlotAtDay(slots, m);
   const next = ranges[(info.index + 1) % ranges.length];
   return { slot: next.slot, index: next.index, inMinutes: info.remaining };
 }
@@ -837,9 +840,9 @@ function coerceField(field, v) {
     case "range":
     case "number": {
       let n = typeof v === "number" ? v : parseFloat(v);
-      if (!Number.isFinite(n)) n = typeof d === "number" ? d : field.min ?? 0;
+      if (!Number.isFinite(n)) n = typeof d === "number" ? d : field.min || 0;
       if (field.step > 0) {
-        const base = field.min ?? 0;
+        const base = field.min || 0;
         n = base + Math.round((n - base) / field.step) * field.step;
         n = +n.toFixed(6);
       }
@@ -855,9 +858,9 @@ function coerceField(field, v) {
     case "toggle":
       return v === void 0 ? !!d : v === true || v === "true" || v === 1 || v === "on";
     case "text":
-      return typeof v === "string" ? v : d ?? "";
+      return typeof v === "string" ? v : d == null ? "" : d;
     case "color":
-      return typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v) ? v : d ?? "#000000";
+      return typeof v === "string" && /^#[0-9a-f]{3,8}$/i.test(v) ? v : d == null ? "#000000" : d;
     default:
       return v;
   }
@@ -1709,8 +1712,10 @@ function openEditor(el, id) {
       const custom = el._renderer("modelOption", { model: m, selected, slot: clone(s), t, preview: modelPreview(m, el.modelIndex(m.id), defaultValues(m), s) });
       if (!applyRendered(btn, custom)) {
         const sw = el._mk("span", "model-icon", { class: "dr-model-swatch" });
-        sw.style.background = modelPreview(m, el.modelIndex(m.id), s.model === m.id ? s.values : defaultValues(m), s);
+        const bg = modelPreview(m, el.modelIndex(m.id), s.model === m.id ? s.values : defaultValues(m), s);
+        sw.style.background = bg;
         if (m.off) sw.dataset.off = "";
+        else sw.style.color = readableInk(bg) || `oklch(from ${bg} clamp(0,(.62 - l)*1000,1) 0 0)`;
         fillIcon(sw, m.icon);
         btn.append(sw, el._mk("span", "model-label", { text: el.label(m, m.id) }));
         if (m.hint) btn.title = m.hint;
@@ -3439,7 +3444,7 @@ var DayRhythmElement = class extends Base {
       }
       const v = this._propValue !== void 0 ? this._propValue : attrValue !== void 0 ? attrValue : this.cfg.value !== void 0 ? this.cfg.value : this._defaultValue();
       this._value = this._norm(v);
-      this._days = (this.cfg.days || []).map(clone);
+      if (!this._days.length) this._days = this._normDays(this.cfg.days);
       this._sel = this._validDay(this.getAttribute("day")) || this._validDay(this.cfg.day) || this.nowDay;
     }
     this._connected = true;
@@ -3659,7 +3664,7 @@ var DayRhythmElement = class extends Base {
     return this._days;
   }
   set days(v) {
-    this._days = Array.isArray(v) ? v.map(clone) : [];
+    this._days = this._normDays(v);
     this._schedule("data");
   }
   modelOf(id) {
@@ -3727,18 +3732,25 @@ var DayRhythmElement = class extends Base {
     const off = ms.find((m) => m.off) || ms[1] || ms[0];
     return [{ time: "07:00", model: on.id }, { time: "22:00", model: off.id }];
   }
+  /** Slots with a readable time; the others are dropped and reported. */
+  _timed(arr) {
+    return (Array.isArray(arr) ? arr : []).filter((s) => {
+      if (s && tryParseTime(s.time) != null) return true;
+      const e = new RangeError(`Slot ignored, invalid time: ${JSON.stringify(s && s.time)}`);
+      console.warn("[dayrhythm]", e.message);
+      queueMicrotask(() => this._fire("error", { source: "load", error: e }));
+      return false;
+    });
+  }
+  _normDays(list) {
+    return (Array.isArray(list) ? list : []).map((d) => ({ ...clone(d), slots: clone(this._timed(d.slots)) }));
+  }
   /** Sorted, ids assigned (unique across the week), values resolved, unparseable times dropped (reported). */
   _norm(v) {
     const seen = /* @__PURE__ */ new Set();
     const day = (arr) => {
       const good = [];
-      for (const s of Array.isArray(arr) ? arr : []) {
-        if (!s || tryParseTime(s.time) == null) {
-          const e = new RangeError(`Slot ignored, invalid time: ${JSON.stringify(s && s.time)}`);
-          console.warn("[dayrhythm]", e.message);
-          queueMicrotask(() => this._fire("error", { source: "load", error: e }));
-          continue;
-        }
+      for (const s of this._timed(arr)) {
         let id = s.id;
         if (!id || seen.has(id)) id = genId();
         seen.add(id);
@@ -3997,7 +4009,7 @@ var DayRhythmElement = class extends Base {
     const a = this.storageAdapter;
     if (!a) return;
     try {
-      this._days = (await a.list() || []).map(clone);
+      this._days = this._normDays(await a.list());
       this._schedule("data");
     } catch (error) {
       this._fire("error", { source: "storage", error });
@@ -4013,7 +4025,7 @@ var DayRhythmElement = class extends Base {
       const a = this.storageAdapter;
       if (a) {
         await a.save({ name, slots });
-        this._days = (await a.list() || []).map(clone);
+        this._days = this._normDays(await a.list());
       }
       this._say(this.t("daySaved"));
     } catch (error) {
@@ -4029,7 +4041,7 @@ var DayRhythmElement = class extends Base {
       const a = this.storageAdapter;
       if (a) {
         await a.remove(day.id);
-        this._days = (await a.list() || []).map(clone);
+        this._days = this._normDays(await a.list());
       } else this._days = this._days.filter((d) => d.id !== day.id);
       if (isWeek(this._value)) {
         const week = { ...this._value.week };

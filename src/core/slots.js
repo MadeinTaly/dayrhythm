@@ -13,7 +13,7 @@ export { clone };
 export function sortSlots(slots) {
   return slots
     .map((s, i) => [s, i, tryParseTime(s.time)])
-    .sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9) || a[1] - b[1])
+    .sort((a, b) => (a[2] === null ? 1e9 : a[2]) - (b[2] === null ? 1e9 : b[2]) || a[1] - b[1])
     .map((e) => e[0]);
 }
 
@@ -23,10 +23,10 @@ export function normalizeDay(slots, opts) {
   return sortSlots((slots || []).map((s) => (ids && !s.id ? { ...s, id: genId() } : { ...s })));
 }
 
-/** Ranges of a sorted day: `end` may exceed 1440 for the wrapping slot. cyclic=false: last ends at 1440. */
+/** Ranges of a sorted day: `end` may exceed 1440 for the wrapping slot. cyclic=false: last ends at 1440. Slots with an invalid time are skipped. */
 export function slotRanges(slots, opts) {
   const cyclic = !opts || opts.cyclic !== false;
-  const s = sortSlots(slots);
+  const s = sortSlots(slots).filter((x) => tryParseTime(x.time) != null);
   const n = s.length;
   return s.map((slot, index) => {
     const start = parseTime(slot.time);
@@ -94,7 +94,7 @@ export function addSlotAt(slots, opts = {}) {
 }
 
 export function removeSlotById(slots, id, opts = {}) {
-  const minSlots = opts.minSlots ?? 1;
+  const minSlots = opts.minSlots == null ? 1 : opts.minSlots;
   const target = slots.find((s) => s.id === id);
   if (!target) return slots.slice();
   if (isLocked(target, 'remove')) return { error: 'locked' };

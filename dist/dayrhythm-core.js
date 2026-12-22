@@ -1,4 +1,4 @@
-/*! dayrhythm v0.8.2 | MIT | https://github.com/MadeinTaly/dayrhythm */
+/*! dayrhythm v0.9.0 | MIT | https://github.com/MadeinTaly/dayrhythm */
 
 // src/core/time.js
 var WEEKDAYS = Object.freeze(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);
@@ -73,7 +73,7 @@ function genId() {
 }
 var clone = (o) => o === void 0 ? o : JSON.parse(JSON.stringify(o));
 function sortSlots(slots) {
-  return slots.map((s, i) => [s, i, tryParseTime(s.time)]).sort((a, b) => (a[2] ?? 1e9) - (b[2] ?? 1e9) || a[1] - b[1]).map((e) => e[0]);
+  return slots.map((s, i) => [s, i, tryParseTime(s.time)]).sort((a, b) => (a[2] === null ? 1e9 : a[2]) - (b[2] === null ? 1e9 : b[2]) || a[1] - b[1]).map((e) => e[0]);
 }
 function normalizeDay(slots, opts) {
   const ids = !opts || opts.ids !== false;
@@ -81,7 +81,7 @@ function normalizeDay(slots, opts) {
 }
 function slotRanges(slots, opts) {
   const cyclic = !opts || opts.cyclic !== false;
-  const s = sortSlots(slots);
+  const s = sortSlots(slots).filter((x) => tryParseTime(x.time) != null);
   const n = s.length;
   return s.map((slot, index) => {
     const start = parseTime(slot.time);
@@ -140,7 +140,7 @@ function addSlotAt(slots, opts = {}) {
   return { slots: sortSlots([...sorted, added]), added };
 }
 function removeSlotById(slots, id, opts = {}) {
-  const minSlots = opts.minSlots ?? 1;
+  const minSlots = opts.minSlots == null ? 1 : opts.minSlots;
   const target = slots.find((s) => s.id === id);
   if (!target) return slots.slice();
   if (isLocked(target, "remove")) return { error: "locked" };
@@ -238,6 +238,7 @@ function activeSlotAtDay(slots, at, opts) {
   if (!slots || !slots.length) return null;
   const m = minutesOf(at, opts);
   const ranges = slotRanges(sortSlots(slots));
+  if (!ranges.length) return null;
   let idx = -1;
   for (let i = 0; i < ranges.length; i++) if (ranges[i].start <= m) idx = i;
   if (idx < 0) idx = ranges.length - 1;
@@ -248,8 +249,9 @@ function activeSlotAtDay(slots, at, opts) {
 function nextChangeDay(slots, at, opts) {
   if (!slots || slots.length < 2) return null;
   const m = minutesOf(at, opts);
-  const info = activeSlotAtDay(slots, m);
   const ranges = slotRanges(sortSlots(slots));
+  if (ranges.length < 2) return null;
+  const info = activeSlotAtDay(slots, m);
   const next = ranges[(info.index + 1) % ranges.length];
   return { slot: next.slot, index: next.index, inMinutes: info.remaining };
 }
@@ -325,6 +327,7 @@ function weekRanges(value, days) {
 }
 function atToAbs(at, opts) {
   if (at instanceof Date) return { day: weekdayOf(at, opts), min: minutesOf(at, opts) };
+  if (!WEEKDAYS.includes(at.day)) throw new RangeError(`Invalid weekday "${at.day}"`);
   return { day: at.day, min: minutesOf(at.time, opts) };
 }
 function activeSlotAtWeek(value, at, opts = {}) {
@@ -357,7 +360,7 @@ function nextChangeWeek(value, at, opts = {}) {
   if (!info) return null;
   const all = entries(resolveWeek(value, opts.days));
   if (all.length < 2) return null;
-  const i = all.findIndex((e) => e.slot === info.slot);
+  const i = all.findIndex((e) => e.day === info.day && e.index === info.index);
   const next = all[(i + 1) % all.length];
   return { slot: next.slot, day: next.day, inMinutes: info.remaining };
 }

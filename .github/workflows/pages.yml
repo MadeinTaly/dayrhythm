@@ -24,6 +24,7 @@ jobs:
       - run: npm test
       - name: Build (refreshes site/vendor)
         run: node scripts/build.mjs
+      - run: npm run size
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

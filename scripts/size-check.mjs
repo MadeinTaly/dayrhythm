@@ -21,10 +21,10 @@ function row(name, bytes, target, hard) {
 }
 
 const file = (p) => readFileSync(join(root, p));
-row('dist/dayrhythm.min.js (IIFE)', gz(file('dist/dayrhythm.min.js')), 20, 26);
-row('dist/dayrhythm-core.min.js', gz(file('dist/dayrhythm-core.min.js')), 3);
-row('dist/react.min.js', gz(file('dist/react.min.js')), 1.5);
-for (const f of readdirSync(join(root, 'packs')).filter((x) => x.endsWith('.js') && !['index.js', '_util.js'].includes(x))) {
+row('dist/dayrhythm.min.js (IIFE)', gz(file('dist/dayrhythm.min.js')), 37, 40);
+row('dist/dayrhythm-core.min.js', gz(file('dist/dayrhythm-core.min.js')), 4.5);
+row('dist/react.min.js', gz(file('dist/react.min.js')), 2);
+for (const f of readdirSync(join(root, 'packs')).filter((x) => x.endsWith('.js') && x !== 'index.js' && !x.startsWith('_'))) {
   const out = execFileSync(NPX, [...NPX_ARGS, '--yes', 'esbuild@0.25.10', join(root, 'packs', f), '--bundle', '--minify', '--format=esm', '--target=es2020', '--log-level=error'], { cwd: root });
   row(`packs/${f} (with shared builder)`, gz(out), 2);
 }

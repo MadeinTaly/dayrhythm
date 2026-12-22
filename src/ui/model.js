@@ -27,9 +27,9 @@ export function coerceField(field, v) {
   switch (field.type) {
     case 'range': case 'number': {
       let n = typeof v === 'number' ? v : parseFloat(v);
-      if (!Number.isFinite(n)) n = typeof d === 'number' ? d : field.min ?? 0;
+      if (!Number.isFinite(n)) n = typeof d === 'number' ? d : field.min || 0;
       if (field.step > 0) {
-        const base = field.min ?? 0;
+        const base = field.min || 0;
         n = base + Math.round((n - base) / field.step) * field.step;
         n = +n.toFixed(6);
       }
@@ -43,8 +43,8 @@ export function coerceField(field, v) {
       return hit ? hit.value : d !== undefined ? d : opts[0] && opts[0].value;
     }
     case 'toggle': return v === undefined ? !!d : v === true || v === 'true' || v === 1 || v === 'on';
-    case 'text': return typeof v === 'string' ? v : d ?? '';
-    case 'color': return typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : (d ?? '#000000');
+    case 'text': return typeof v === 'string' ? v : d == null ? '' : d;
+    case 'color': return typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v) ? v : (d == null ? '#000000' : d);
     default: return v;
   }
 }

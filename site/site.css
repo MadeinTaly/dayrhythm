@@ -116,6 +116,11 @@ code { font-family: var(--font-outlier); font-size: 0.92em; }
   .nav nav { flex-wrap: nowrap; gap: var(--space-sm); }
   .nav nav a[href="./index.html"], .nav nav a[href^="https://gt."] { display: none; }
 }
+@media (max-width: 40rem) {
+  .nav { flex-wrap: wrap; }
+  .nav nav { position: relative; flex: 1 0 100%; justify-content: space-between; }
+  .nav nav .btn { position: absolute; right: 0; bottom: calc(100% + var(--space-xs)); }
+}
 
 /* Themes gallery */
 .gallery { padding-block: var(--space-2xl) var(--section-gap-s); }

@@ -45,6 +45,8 @@ export function tryParseTime(s: unknown): number | null;
 export function formatTime(min: number, opts?: { format?: '24h' | '12h' }): string;
 export function minutesOf(at: string | number | Date, opts?: ClockOpts): number;
 export function weekdayOf(at: Date, opts?: ClockOpts): Weekday;
+/** Modulo that is never negative: mod(-1, 7) === 6. */
+export function mod(a: number, n: number): number;
 
 // daily
 export function genId(): string;

@@ -85,6 +85,7 @@ export function weekRanges(value, days) {
 
 function atToAbs(at, opts) {
   if (at instanceof Date) return { day: weekdayOf(at, opts), min: minutesOf(at, opts) };
+  if (!WEEKDAYS.includes(at.day)) throw new RangeError(`Invalid weekday "${at.day}"`);
   return { day: at.day, min: minutesOf(at.time, opts) };
 }
 
@@ -113,7 +114,7 @@ export function nextChangeWeek(value, at, opts = {}) {
   if (!info) return null;
   const all = entries(resolveWeek(value, opts.days));
   if (all.length < 2) return null;
-  const i = all.findIndex((e) => e.slot === info.slot);
+  const i = all.findIndex((e) => e.day === info.day && e.index === info.index);
   const next = all[(i + 1) % all.length];
   return { slot: next.slot, day: next.day, inMinutes: info.remaining };
 }

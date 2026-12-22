@@ -17,7 +17,13 @@ Made with dayrhythm? A small credit link is built in and can be removed (`credit
 
 ## Screenshots
 
-_Placeholders, to be added:_ `docs/img/organic-light.png`, `docs/img/organic-dark.png`, `docs/img/neutral.png`, `docs/img/flat.png`, `docs/img/weekly.png`, `docs/img/editor-dialog.png`, `docs/img/vertical-mobile.png`.
+![A day of light scenes, organic theme](https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/daily.png)
+
+![A weekly thermostat schedule, nordic theme, dark](https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/weekly.png)
+
+![The slot editor](https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/editor.png)
+
+<img src="https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/dial.png" width="380" alt="The 24-hour dial, midnight theme"> <img src="https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/mobile.png" width="320" alt="The vertical layout on a phone">
 
 ## Quick start
 
@@ -195,7 +201,7 @@ It starts from the closest pack, picks icons by name from `icons/catalog.json` a
 
 ## Development
 
-`npm test` (Node test runner, no dependencies), `scripts/touch-check.mjs` (real touch drags in a mobile-emulated Chrome), `npm run build` (esbuild through `npx`), `npm run serve` then open `/site/` or `/examples/`. The contract is `docs/API.md`; design choices are in `docs/DECISIONS.md`.
+`npm test` (Node test runner, no dependencies), `npm run build` (esbuild through `npx`), `npm run serve` then open `/site/` or `/examples/`. The contract is `docs/API.md`; design choices are in `docs/DECISIONS.md`.
 
 ## License
 

@@ -71,7 +71,7 @@ export class DayRhythmElement extends Base {
       if (rawValue !== null) { try { attrValue = JSON.parse(rawValue); } catch (e) { this._configError(e); } }
       const v = this._propValue !== undefined ? this._propValue : attrValue !== undefined ? attrValue : this.cfg.value !== undefined ? this.cfg.value : this._defaultValue();
       this._value = this._norm(v);
-      this._days = (this.cfg.days || []).map(clone);
+      if (!this._days.length) this._days = this._normDays(this.cfg.days);
       this._sel = this._validDay(this.getAttribute('day')) || this._validDay(this.cfg.day) || this.nowDay;
     }
     this._connected = true;
@@ -223,7 +223,7 @@ export class DayRhythmElement extends Base {
   get models() { return this.cfg.models && this.cfg.models.length ? this.cfg.models : defaults.models; }
   set models(v) { this._L.props.models = v; this._invalidate(); }
   get days() { return this._days; }
-  set days(v) { this._days = Array.isArray(v) ? v.map(clone) : []; this._schedule('data'); }
+  set days(v) { this._days = this._normDays(v); this._schedule('data'); }
   modelOf(id) { return this.models.find((m) => m.id === id) || null; }
   modelIndex(id) { return Math.max(0, this.models.findIndex((m) => m.id === id)); }
   label(model, id) { return modelLabel(model, id, this.t); }
@@ -266,18 +266,27 @@ export class DayRhythmElement extends Base {
     return [{ time: '07:00', model: on.id }, { time: '22:00', model: off.id }];
   }
 
+  /** Slots with a readable time; the others are dropped and reported. */
+  _timed(arr) {
+    return (Array.isArray(arr) ? arr : []).filter((s) => {
+      if (s && tryParseTime(s.time) != null) return true;
+      const e = new RangeError(`Slot ignored, invalid time: ${JSON.stringify(s && s.time)}`);
+      console.warn('[dayrhythm]', e.message);
+      queueMicrotask(() => this._fire('error', { source: 'load', error: e }));
+      return false;
+    });
+  }
+
+  _normDays(list) {
+    return (Array.isArray(list) ? list : []).map((d) => ({ ...clone(d), slots: clone(this._timed(d.slots)) }));
+  }
+
   /** Sorted, ids assigned (unique across the week), values resolved, unparseable times dropped (reported). */
   _norm(v) {
     const seen = new Set();
     const day = (arr) => {
       const good = [];
-      for (const s of Array.isArray(arr) ? arr : []) {
-        if (!s || tryParseTime(s.time) == null) {
-          const e = new RangeError(`Slot ignored, invalid time: ${JSON.stringify(s && s.time)}`);
-          console.warn('[dayrhythm]', e.message);
-          queueMicrotask(() => this._fire('error', { source: 'load', error: e }));
-          continue;
-        }
+      for (const s of this._timed(arr)) {
         let id = s.id;
         if (!id || seen.has(id)) id = genId();
         seen.add(id);
@@ -519,7 +528,7 @@ export class DayRhythmElement extends Base {
     const a = this.storageAdapter;
     if (!a) return;
     try {
-      this._days = ((await a.list()) || []).map(clone);
+      this._days = this._normDays(await a.list());
       this._schedule('data');
     } catch (error) { this._fire('error', { source: 'storage', error }); }
   }
@@ -532,7 +541,7 @@ export class DayRhythmElement extends Base {
     try {
       await Promise.all(waits);
       const a = this.storageAdapter;
-      if (a) { await a.save({ name, slots }); this._days = ((await a.list()) || []).map(clone); }
+      if (a) { await a.save({ name, slots }); this._days = this._normDays(await a.list()); }
       this._say(this.t('daySaved'));
     } catch (error) { this._fire('error', { source: 'storage', error }); }
     this._schedule('data');
@@ -544,7 +553,7 @@ export class DayRhythmElement extends Base {
     try {
       await Promise.all(waits);
       const a = this.storageAdapter;
-      if (a) { await a.remove(day.id); this._days = ((await a.list()) || []).map(clone); }
+      if (a) { await a.remove(day.id); this._days = this._normDays(await a.list()); }
       else this._days = this._days.filter((d) => d.id !== day.id);
       if (isWeek(this._value)) {
         const week = { ...this._value.week };

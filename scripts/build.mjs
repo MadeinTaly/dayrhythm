@@ -14,7 +14,7 @@ const [NPX, NPX_ARGS] = process.platform === 'win32' ? [process.execPath, [WIN_N
 const banner = `/*! dayrhythm v${pkg.version} | MIT | https://github.com/MadeinTaly/dayrhythm */`;
 
 function esb(entry, out, opts = []) {
-  const args = ['--yes', ESBUILD, join(root, entry), '--bundle', '--target=es2020', `--outfile=${join(root, out)}`, `--banner:js=${banner}`, '--legal-comments=none', '--log-level=warning', ...opts];
+  const args = ['--yes', ESBUILD, join(root, entry), '--bundle', '--target=es2019', `--outfile=${join(root, out)}`, `--banner:js=${banner}`, '--legal-comments=none', '--log-level=warning', ...opts];
   execFileSync(NPX, [...NPX_ARGS, ...args], { stdio: 'inherit', cwd: root });
   console.log('built', out);
 }
@@ -31,6 +31,7 @@ esb('src/core/index.js', 'dist/dayrhythm-core.js', ['--format=esm']);
 esb('src/core/index.js', 'dist/dayrhythm-core.min.js', ['--format=esm', '--minify']);
 esb('src/core/index.js', 'dist/dayrhythm-core.cjs', ['--format=cjs', '--platform=node']);
 // packs (not part of the element bundle)
+await import('./line-icons.mjs');
 esb('packs/index.js', 'dist/dayrhythm-packs.js', ['--format=esm', '--minify']);
 esb('scripts/entries/packs-iife.js', 'dist/dayrhythm-packs.min.js', ['--format=iife', '--minify']);
 esb('icons/index.js', 'dist/dayrhythm-icons.js', ['--format=esm', '--minify']);

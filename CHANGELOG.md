@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 
 - Narrow slot cards turn their text vertical (time, name, values along the card) instead of wrapping letter by letter; only the icon and summary drop out on the thinnest cards.
 - An unnamed slot reads as its model ("Comfort"), not "Slot 3", on cards, handles, the editor and screen-reader announcements; the model name is no longer repeated under the label.
@@ -8,7 +8,18 @@
 - Dial: the hour labels sit inside the drawing and no longer get clipped at the edges.
 - `organic`: the spectrum bar is a rounded bar, no longer an oval blob.
 - Ten new themes in `dayrhythm/themes`: Sakura, Nordic, Dune, Abyss, Newsprint, Vapor, Espresso, Candy, Contrast (high legibility), E-ink (greyscale for e-paper). `ThemeId` now lists all 23.
-- Site: theme picker scrolls on one row, compact nav on phones.
+- Fix: `nextChange` returned the wrong weekday when several weekdays share one saved day.
+- Fix: `slotRanges`, `activeSlotAt` and `nextChange` skip a slot with an invalid time instead of throwing; an unknown weekday now throws a `RangeError` instead of returning a wrong slot.
+- Fix: a saved day containing a slot with an invalid time no longer breaks the editor; the slot is dropped and reported with an `error` event.
+- Fix: `el.days` set before the element is connected is no longer lost.
+- Fix: the shipped code no longer uses `??` and `?.`, a syntax error that stopped the whole page on browsers and WebViews older than Chrome 80. Below Chrome 86 the page still has to polyfill `replaceChildren`.
+- Fix: model icons in the picker stay readable on dark colours.
+- Fix: the label and summary at the centre of the dial no longer overlap in `arcade`, `lumen`, `midnight` and `kiln`.
+- Types: `themes` is declared in the main entry; `withLineIcons` declares its `names` option.
+- `dist/dayrhythm-packs.js` carries only the icons the packs use: 38 KB instead of 200 KB.
+- `npm run size` fails above the hard limit (40 KB gzip for the element bundle) and runs before every site deploy.
+- Docs: `docs/API.md` trimmed to the current API; real screenshots in the README.
+- Site: theme picker scrolls on one row; on phones every nav link and the dark mode button stay on screen.
 
 ## 0.8.2
 
