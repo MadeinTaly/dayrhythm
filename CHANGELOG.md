@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- License changed from MIT to AGPL-3.0-only. Versions up to 0.9.0 stay under MIT.
+
 ## 0.9.0
 
 - Narrow slot cards turn their text vertical (time, name, values along the card) instead of wrapping letter by letter; only the icon and summary drop out on the thinnest cards.

@@ -11,7 +11,7 @@ const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 // npx is npx.cmd on Windows (execFile cannot run it, a shell would mangle the banner): call npm's npx-cli with node
 const WIN_NPX = join(dirname(process.execPath), 'node_modules/npm/bin/npx-cli.js');
 const [NPX, NPX_ARGS] = process.platform === 'win32' ? [process.execPath, [WIN_NPX]] : ['npx', []];
-const banner = `/*! dayrhythm v${pkg.version} | MIT | https://github.com/MadeinTaly/dayrhythm */`;
+const banner = `/*! dayrhythm v${pkg.version} | AGPL-3.0-only | https://github.com/MadeinTaly/dayrhythm */`;
 
 function esb(entry, out, opts = []) {
   const args = ['--yes', ESBUILD, join(root, entry), '--bundle', '--target=es2019', `--outfile=${join(root, out)}`, `--banner:js=${banner}`, '--legal-comments=none', '--log-level=warning', ...opts];

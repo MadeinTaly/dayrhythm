@@ -191,7 +191,7 @@ By default the component shows a small "Made with dayrhythm" link to this reposi
 
 ## Support
 
-dayrhythm is free (MIT). If it is useful to you, an optional donation is welcome: https://gt.1471995.xyz
+dayrhythm is free and open source (AGPL-3.0). If it is useful to you, an optional donation is welcome: https://gt.1471995.xyz
 
 ## AI skill
 
@@ -205,4 +205,11 @@ It starts from the closest pack, picks icons by name from `icons/catalog.json` a
 
 ## License
 
-MIT, see `LICENSE`.
+[GNU AGPL v3.0 only](LICENSE) (`AGPL-3.0-only`). Third-party parts keep their own licenses, listed above.
+
+Copyright (c) 2026 dayrhythm contributors.
+
+Additional term under section 7(b) of the AGPL: copies and modified versions must keep the author attribution to MadeinTaly
+and the link to https://github.com/MadeinTaly/dayrhythm, in the source and in the legal or about notices shown to users, where present.
+
+Versions published before this change stay under the license they were released with.

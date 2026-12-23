@@ -1,4 +1,4 @@
-/*! dayrhythm v0.9.0 | MIT | https://github.com/MadeinTaly/dayrhythm */
+/*! dayrhythm v0.9.0 | AGPL-3.0-only | https://github.com/MadeinTaly/dayrhythm */
 
 // src/core/time.js
 var WEEKDAYS = Object.freeze(["mon", "tue", "wed", "thu", "fri", "sat", "sun"]);

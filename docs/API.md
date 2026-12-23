@@ -2,7 +2,7 @@
 
 A framework-agnostic, zero-dependency Web Component (`<day-rhythm>`) for editing a **24-hour cyclic schedule of time slots**, optionally across a **week** (7 days). A day is split into slots; each slot starts at a time and lasts until the next slot starts; the last slot wraps over midnight (in daily mode into the first slot; in weekly mode into the next day).
 
-Repository: `github.com/MadeinTaly/dayrhythm` - licence MIT.
+Repository: `github.com/MadeinTaly/dayrhythm` - licence AGPL-3.0-only.
 
 This document is the contract: anything not written here is not public API.
 
