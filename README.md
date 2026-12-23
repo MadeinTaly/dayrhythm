@@ -1,3 +1,5 @@
+![dayrhythm: a day of light scenes on the timeline and on the 24-hour dial](https://raw.githubusercontent.com/MadeinTaly/dayrhythm/main/docs/img/cover.png)
+
 # dayrhythm
 
 A zero-dependency web component, `<day-rhythm>`, to edit a **24-hour cyclic schedule of time slots**, optionally across a **week**. Heating setpoints, lamp scenes, watering, blinds, opening hours: you bring the meaning, dayrhythm handles time, slots, dragging, the week and accessibility, and gives you plain JSON back.
