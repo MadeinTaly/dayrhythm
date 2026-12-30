@@ -59,12 +59,20 @@ describe('element', { concurrency: 2 }, () => ['/src/index.js', '/dist/dayrhythm
       assert.equal(await page.run(() => window.times(window.el.value)), '08:00 12:00 18:00');
     });
 
-    test('drag: a press without movement changes nothing', async () => {
+    test('a press on an edge that moves nothing opens a slot and changes no time', async () => {
       await page.run((v) => window.mount({}, v), DAY);
       const p = await page.center(handle('b'));
       await page.down(p);
       await page.up(p);
-      assert.deepEqual(await page.run(() => [window.times(window.el.value), window.log.length]), ['06:00 12:00 18:00', 0]);
+      assert.deepEqual(await page.run(() => [window.times(window.el.value), window.events('input').length, window.events('change').length, !!window.$('dialog[open]')]), ['06:00 12:00 18:00', 0, 0, true]);
+    });
+
+    test('a slot thinner than the touch zone of its edges opens', async () => {
+      await page.run((v) => window.mount({}, v), [DAY[0], { id: 'thin', time: '11:30', model: 'on' }, DAY[1]]);
+      const p = await page.center('[data-piece="main:thin"]');
+      await page.down(p);
+      await page.up(p);
+      assert.deepEqual(await page.run(() => window.events('slotopen').map((e) => e.detail.id)), ['thin']);
     });
 
     test('drag: still works after a rebuild or a move in the DOM interrupted the previous one', async () => {
