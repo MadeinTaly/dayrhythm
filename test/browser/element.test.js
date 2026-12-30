@@ -69,7 +69,7 @@ describe('element', { concurrency: 2 }, () => ['/src/index.js', '/dist/dayrhythm
 
     test('a slot thinner than the touch zone of its edges opens', async () => {
       await page.run((v) => window.mount({}, v), [DAY[0], { id: 'thin', time: '11:30', model: 'on' }, DAY[1]]);
-      const p = await page.center('[data-piece="main:thin"]');
+      const p = await page.center('.dr-slot[data-piece="main:thin"]');
       await page.down(p);
       await page.up(p);
       assert.deepEqual(await page.run(() => window.events('slotopen').map((e) => e.detail.id)), ['thin']);
