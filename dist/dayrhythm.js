@@ -2142,7 +2142,7 @@ function onDown(el, e) {
   const start = st.cur;
   el._drag = st;
   el._liveBase = el._value;
-  const base = el._value;
+  const base = st.live = el._value;
   k.dataset.dragging = "";
   try {
     k.setPointerCapture(e.pointerId);
@@ -2168,21 +2168,23 @@ function onDown(el, e) {
       n.setAttribute("aria-valuetext", el.fmt(m));
     }
     d.lines[0].textContent = el.fmt(r.minutes);
-    el._live(el._withDay(day, r.slots), { source: "drag", id, ...day ? { day } : {} });
+    st.live = el._withDay(day, r.slots);
+    el._live(st.live, { source: "drag", id, ...day ? { day } : {} });
   };
-  const end = () => {
+  const up = (ev) => end(ev.type === "pointercancel");
+  const end = st.end = (cancel) => {
     k.removeEventListener("pointermove", move);
-    k.removeEventListener("pointerup", end);
-    k.removeEventListener("pointercancel", end);
+    k.removeEventListener("pointerup", up);
+    k.removeEventListener("pointercancel", up);
     el._drag = null;
     el._liveBase = null;
-    el._value = base;
+    if (el._value === st.live) el._value = base;
     el._syncForm();
-    if (st.cur === start || !el._edit(day, (list) => ({ slots: shift(el, list, id, st.cur, !weekly).slots }), { source: "drag", id })) el._schedule("data");
+    if (cancel || st.cur === start || !el._edit(day, (list) => ({ slots: shift(el, list, id, st.cur, !weekly).slots }), { source: "drag", id })) el._schedule("data");
   };
   k.addEventListener("pointermove", move);
-  k.addEventListener("pointerup", end);
-  k.addEventListener("pointercancel", end);
+  k.addEventListener("pointerup", up);
+  k.addEventListener("pointercancel", up);
 }
 
 // src/ui/render/track.js
@@ -2669,7 +2671,8 @@ function startDrag(el, e, h) {
     raf: 0,
     durs: new Map(ctx.layout.pieces.map((p) => [p.key, p.dur])),
     alias: frozen ? track.querySelector("[data-handle][data-alias]") : null,
-    last: null
+    last: null,
+    live: el._value
   };
   measure(st);
   st.grab = st.pos - edgePixel(st, st.durs, "main:" + id);
@@ -2694,6 +2697,7 @@ function startDrag(el, e, h) {
     handle.removeEventListener("lostpointercapture", lost);
     finish(el, st, cancel);
   };
+  st.end = end;
   const lost = () => {
     if (el._drag === st) end(false);
   };
@@ -2791,7 +2795,8 @@ function frame(el, st) {
     const bub = st.handle.querySelector(".dr-handle-time");
     if (bub) bub.textContent = time;
   }
-  el._live(el._withDay(st.day, r.slots), { source: "drag", id: st.id, ...st.day ? { day: st.day } : {} });
+  st.live = el._withDay(st.day, r.slots);
+  el._live(st.live, { source: "drag", id: st.id, ...st.day ? { day: st.day } : {} });
 }
 function finish(el, st, cancel) {
   if (el._drag !== st) return;
@@ -2803,7 +2808,7 @@ function finish(el, st, cancel) {
   el._drag = null;
   el._frozen = false;
   el._liveBase = null;
-  el._value = st.base;
+  if (el._value === st.live) el._value = st.base;
   el._syncForm();
   if (st.day && el._sel !== st.day) el.selectDay(st.day);
   if (cancel || st.cur === st.startMin) {
@@ -3177,6 +3182,7 @@ function buildRoot2(el) {
 function renderData(el) {
   const $ = el._$;
   if (!$.root) return;
+  if (el._drag) el._drag.end(true);
   $.root.dataset.orient = el.resolvedOrientation;
   $.root.setAttribute("aria-busy", el._state.status === "loading" ? "true" : "false");
   $.root.setAttribute("aria-label", el.t(el.weekMode ? "titleWeek" : "title"));
@@ -3495,6 +3501,7 @@ var DayRhythmElement = class extends Base {
   }
   disconnectedCallback() {
     this._connected = false;
+    if (this._drag) this._drag.end(true);
     clearTimeout(this._timer);
     if (this._ro) this._ro.disconnect();
     if (this._mo) this._mo.disconnect();
@@ -4124,16 +4131,15 @@ var DayRhythmElement = class extends Base {
   _observe() {
     if (typeof ResizeObserver === "undefined") return;
     if (!this._ro) {
-      this._ro = new ResizeObserver((entries2) => {
-        const w = Math.round(entries2[0].contentRect.width);
-        if (w === this._width) return;
-        const before = this.resolvedOrientation;
-        this._width = w;
-        if (this.resolvedOrientation !== before) this._schedule("data");
-      });
+      this._ro = new ResizeObserver((entries2) => this._resized(entries2[0].contentRect.width));
     }
     this._ro.observe(this);
-    this._width = Math.round(this.getBoundingClientRect().width);
+    this._resized(this.getBoundingClientRect().width);
+  }
+  _resized(width) {
+    const before = this.resolvedOrientation;
+    this._width = Math.round(width);
+    if (this.resolvedOrientation !== before) this._schedule("data");
   }
   // ---------------------------------------------------------------- a11y / misc
   _say(text) {
@@ -4196,6 +4202,7 @@ var DayRhythmElement = class extends Base {
       if (d) this._sel = d;
     }
     this._flattenIfOff();
+    this._syncForm();
     buildRoot2(this);
     if (this._storageRef !== this.cfg.storage) {
       this._storageRef = this.cfg.storage;

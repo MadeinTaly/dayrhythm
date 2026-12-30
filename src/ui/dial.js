@@ -171,7 +171,7 @@ function onDown(el, e) {
   const start = st.cur;
   el._drag = st;
   el._liveBase = el._value;
-  const base = el._value;
+  const base = st.live = el._value;
   k.dataset.dragging = '';
   try { k.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
   const pt = d.root.createSVGPoint();
@@ -191,19 +191,21 @@ function onDown(el, e) {
       n.setAttribute('aria-valuenow', m); n.setAttribute('aria-valuetext', el.fmt(m));
     }
     d.lines[0].textContent = el.fmt(r.minutes);
-    el._live(el._withDay(day, r.slots), { source: 'drag', id, ...(day ? { day } : {}) });
+    st.live = el._withDay(day, r.slots);
+    el._live(st.live, { source: 'drag', id, ...(day ? { day } : {}) });
   };
-  const end = () => {
+  const up = (ev) => end(ev.type === 'pointercancel');
+  const end = st.end = (cancel) => {
     k.removeEventListener('pointermove', move);
-    k.removeEventListener('pointerup', end);
-    k.removeEventListener('pointercancel', end);
+    k.removeEventListener('pointerup', up);
+    k.removeEventListener('pointercancel', up);
     el._drag = null;
     el._liveBase = null;
-    el._value = base;
+    if (el._value === st.live) el._value = base;
     el._syncForm();
-    if (st.cur === start || !el._edit(day, (list) => ({ slots: shift(el, list, id, st.cur, !weekly).slots }), { source: 'drag', id })) el._schedule('data');
+    if (cancel || st.cur === start || !el._edit(day, (list) => ({ slots: shift(el, list, id, st.cur, !weekly).slots }), { source: 'drag', id })) el._schedule('data');
   };
   k.addEventListener('pointermove', move);
-  k.addEventListener('pointerup', end);
-  k.addEventListener('pointercancel', end);
+  k.addEventListener('pointerup', up);
+  k.addEventListener('pointercancel', up);
 }

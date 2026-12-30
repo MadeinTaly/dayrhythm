@@ -125,7 +125,7 @@ function startDrag(el, e, h) {
     startMin: parseTime(slots[idx].time), cur: parseTime(slots[idx].time), raf: 0,
     durs: new Map(ctx.layout.pieces.map((p) => [p.key, p.dur])),
     alias: frozen ? track.querySelector('[data-handle][data-alias]') : null,
-    last: null,
+    last: null, live: el._value,
   };
   measure(st);
   st.grab = st.pos - edgePixel(st, st.durs, 'main:' + id);
@@ -147,6 +147,7 @@ function startDrag(el, e, h) {
     handle.removeEventListener('lostpointercapture', lost);
     finish(el, st, cancel);
   };
+  st.end = end;
   const lost = () => { if (el._drag === st) end(false); };
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
@@ -238,7 +239,8 @@ function frame(el, st) {
     const bub = st.handle.querySelector('.dr-handle-time');
     if (bub) bub.textContent = time;
   }
-  el._live(el._withDay(st.day, r.slots), { source: 'drag', id: st.id, ...(st.day ? { day: st.day } : {}) });
+  st.live = el._withDay(st.day, r.slots);
+  el._live(st.live, { source: 'drag', id: st.id, ...(st.day ? { day: st.day } : {}) });
 }
 
 function finish(el, st, cancel) {
@@ -248,7 +250,8 @@ function finish(el, st, cancel) {
   el._drag = null;
   el._frozen = false;
   el._liveBase = null;
-  el._value = st.base;
+  // a value the app set meanwhile stays
+  if (el._value === st.live) el._value = st.base;
   el._syncForm();
   if (st.day && el._sel !== st.day) el.selectDay(st.day);
   if (cancel || st.cur === st.startMin) { el._schedule('data'); return; }

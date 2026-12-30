@@ -15,6 +15,8 @@ export function buildRoot(el) {
 export function renderData(el) {
   const $ = el._$;
   if (!$.root) return;
+  // the render replaces the handle being dragged, which would never see its pointerup
+  if (el._drag) el._drag.end(true);
   $.root.dataset.orient = el.resolvedOrientation;
   $.root.setAttribute('aria-busy', el._state.status === 'loading' ? 'true' : 'false');
   $.root.setAttribute('aria-label', el.t(el.weekMode ? 'titleWeek' : 'title'));

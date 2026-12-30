@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  sortSlots, normalizeDay, slotRanges, resolveValues, removeSlotById, retimeSlot, validateDay, nextChange, activeSlotAt, genId,
+  sortSlots, normalizeDay, slotRanges, resolveValues, removeSlotById, retimeSlot, validateDay, nextChange, activeSlotAt, genId, addSlotAt,
 } from '../../src/core/index.js';
 
 const day = [{ id: 'c', time: '23:00', model: 'x' }, { id: 'a', time: '07:00', model: 'x' }, { id: 'b', time: '19:30', model: 'y' }];
@@ -118,4 +118,12 @@ test('a slot with an invalid time is skipped, not fatal', () => {
   assert.equal(activeSlotAt([bad], '08:00'), null);
   assert.equal(nextChange([good[0], bad], '08:00'), null);
   assert.equal(activeSlotAt({ week: { mon: slots } }, { day: 'mon', time: '08:00' }).slot.id, 'a');
+});
+
+test('addSlotAt (weekly day): the gap also holds before the first slot, not across midnight', () => {
+  const day = [{ id: 'a', time: '06:00', model: 'on' }];
+  const add = (time) => addSlotAt(day, { time, minGap: 30, cyclic: false });
+  assert.equal(add('05:45').error, 'min-gap');
+  assert.equal(add('05:30').added.time, '05:30');
+  assert.equal(add('00:00').added.time, '00:00');
 });

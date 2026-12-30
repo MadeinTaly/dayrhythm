@@ -88,6 +88,7 @@ export class DayRhythmElement extends Base {
 
   disconnectedCallback() {
     this._connected = false;
+    if (this._drag) this._drag.end(true);
     clearTimeout(this._timer);
     if (this._ro) this._ro.disconnect();
     if (this._mo) this._mo.disconnect();
@@ -585,16 +586,16 @@ export class DayRhythmElement extends Base {
   _observe() {
     if (typeof ResizeObserver === 'undefined') return;
     if (!this._ro) {
-      this._ro = new ResizeObserver((entries) => {
-        const w = Math.round(entries[0].contentRect.width);
-        if (w === this._width) return;
-        const before = this.resolvedOrientation;
-        this._width = w;
-        if (this.resolvedOrientation !== before) this._schedule('data');
-      });
+      this._ro = new ResizeObserver((entries) => this._resized(entries[0].contentRect.width));
     }
     this._ro.observe(this);
-    this._width = Math.round(this.getBoundingClientRect().width);
+    this._resized(this.getBoundingClientRect().width);
+  }
+
+  _resized(width) {
+    const before = this.resolvedOrientation;
+    this._width = Math.round(width);
+    if (this.resolvedOrientation !== before) this._schedule('data');
   }
 
   // ---------------------------------------------------------------- a11y / misc
@@ -650,6 +651,7 @@ export class DayRhythmElement extends Base {
     if (this._sel == null) this._sel = this._validDay(this.cfg.day) || this.nowDay;
     if (this.cfg.day !== this._cfgDay) { this._cfgDay = this.cfg.day; const d = this._validDay(this.cfg.day); if (d) this._sel = d; }
     this._flattenIfOff();
+    this._syncForm();
     buildRoot(this);
     if (this._storageRef !== this.cfg.storage) { this._storageRef = this.cfg.storage; this._loadStorage(); }
   }
