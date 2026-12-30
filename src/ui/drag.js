@@ -7,6 +7,7 @@ import { nameOf } from './render/track.js';
 export function attachDrag(el) {
   const wrap = el._$.trackwrap;
   wrap.addEventListener('pointerdown', (e) => onDown(el, e));
+  wrap.addEventListener('click', (e) => onClick(el, e));
   wrap.addEventListener('keydown', (e) => onKey(el, e));
   // an edge grabbed after a still press sits where the page may pan: keep the finger on the edge
   wrap.addEventListener('touchmove', (e) => { if (el._drag && el._drag.held && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -34,16 +35,43 @@ export function shift(el, slots, id, minutes, cyclic) {
   return el.cfg.push === false ? moveBoundary(slots, id, minutes, o) : pushBoundary(slots, id, minutes, o);
 }
 
+/** Card meant by a tap at `pos`: the nearest of those hidden under the touch zones of their own edges, else the one under it. */
+export function tapped(cards, pos, reach = 22) {
+  const far = (c) => Math.abs((c.from + c.to) / 2 - pos);
+  const thin = cards.filter((c) => c.to - c.from < 2 * reach && far(c) <= reach).sort((a, b) => far(a) - far(b))[0];
+  return thin || cards.find((c) => pos >= c.from && pos <= c.to);
+}
+
+/** A press on an edge that moved nothing is meant for a slot: hand it to that slot's own button. */
+function onClick(el, e) {
+  const h = handleOf(e);
+  if (!h || 'dial' in h.dataset || el._dragged) return;
+  const horiz = h.parentElement.dataset.orient === 'horizontal';
+  const cards = [...h.parentElement.querySelectorAll('[data-piece]:not([data-zero])')].map((node) => {
+    const r = node.getBoundingClientRect();
+    return horiz ? { node, from: r.left, to: r.right } : { node, from: r.top, to: r.bottom };
+  });
+  const card = tapped(cards, horiz ? e.clientX : e.clientY);
+  const b = card && card.node.querySelector('[data-open]');
+  if (b) b.click();
+}
+
 function onDown(el, e) {
   const h = handleOf(e);
-  if (!h || h.hasAttribute('data-alias') || 'dial' in h.dataset || (e.button && e.button > 0) || el._drag || el._hold) return;
+  if (!h || h.hasAttribute('data-alias') || 'dial' in h.dataset || (e.button && e.button > 0) || el._drag) return;
+  if (el._hold) el._hold();
+  el._dragged = false;
   const hold = +el.cfg.touchHold;
+  const touch = e.pointerType === 'touch';
   const vertical = h.parentElement && h.parentElement.dataset.orient === 'vertical';
   const grip = e.target.closest && e.target.closest('.dr-handle-grip');
-  if (e.pointerType !== 'touch' || !vertical || grip || !(hold > 0)) { startDrag(el, e, h); return; }
   // Touch across a vertical track, off the grip: the page scrolls on that same axis, so the edge moves only after
   // a still press and a swipe that lands on it scrolls the page.
+  const still = touch && vertical && !grip && hold > 0;
   const at = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {} };
+  if (!still) e.preventDefault();
+  try { h.setPointerCapture(e.pointerId); } catch (err) { /* synthetic events */ }
+  let timer = 0;
   const stop = () => {
     clearTimeout(timer);
     h.removeEventListener('pointermove', move);
@@ -51,24 +79,32 @@ function onDown(el, e) {
     h.removeEventListener('pointercancel', stop);
     el._hold = null;
   };
+  const start = () => { stop(); return h.isConnected && !el._drag ? startDrag(el, at, h) : null; };
+  // a trembling finger or mouse is a tap, not a drag
   const move = (ev) => {
-    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 10) stop();
-    else { at.clientX = ev.clientX; at.clientY = ev.clientY; }
+    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) <= (touch ? 10 : 3)) {
+      if (still) { at.clientX = ev.clientX; at.clientY = ev.clientY; }
+      return;
+    }
+    if (still) { stop(); return; }
+    const follow = start();
+    if (follow) follow(ev);
   };
-  const timer = setTimeout(() => { stop(); if (h.isConnected && !el._drag) { startDrag(el, at, h); if (el._drag) el._drag.held = true; } }, hold);
+  if (still) timer = setTimeout(() => { start(); if (el._drag) el._drag.held = true; }, hold);
   el._hold = stop;
   h.addEventListener('pointermove', move);
   h.addEventListener('pointerup', stop);
   h.addEventListener('pointercancel', stop);
 }
 
+/** Returns what follows the pointer, for the move that started the drag. */
 function startDrag(el, e, h) {
   const id = h.dataset.slotId;
   const weekly = el.weekMode;
   const ctx = trackCtx(el, h);
   const slots = sortSlots(el._slotsOf(ctx.day));
   const idx = slots.findIndex((s) => s.id === id);
-  if (idx < 0) return;
+  if (idx < 0) return null;
   e.preventDefault();
   const track = ctx.track;
   const frozen = !weekly && idx === 0 && el.cfg.origin !== 'midnight';
@@ -94,6 +130,7 @@ function startDrag(el, e, h) {
   measure(st);
   st.grab = st.pos - edgePixel(st, st.durs, 'main:' + id);
   el._drag = st;
+  el._dragged = true;
   el._liveBase = el._value;
   el._$.root.dataset.dragging = '';
   handle.dataset.dragging = '';
@@ -115,6 +152,7 @@ function startDrag(el, e, h) {
   handle.addEventListener('pointerup', up);
   handle.addEventListener('pointercancel', up);
   handle.addEventListener('lostpointercapture', lost);
+  return move;
 }
 
 const sizeOf = (st, r) => (st.horiz ? r.width : r.height);

@@ -2535,6 +2535,7 @@ function updateNow(el, force) {
 function attachDrag(el) {
   const wrap = el._$.trackwrap;
   wrap.addEventListener("pointerdown", (e) => onDown2(el, e));
+  wrap.addEventListener("click", (e) => onClick(el, e));
   wrap.addEventListener("keydown", (e) => onKey(el, e));
   wrap.addEventListener("touchmove", (e) => {
     if (el._drag && el._drag.held && e.cancelable) e.preventDefault();
@@ -2557,18 +2558,41 @@ function shift(el, slots, id, minutes, cyclic) {
   const o = { snap: el._snap, minGap: el._minGap, cyclic };
   return el.cfg.push === false ? moveBoundary(slots, id, minutes, o) : pushBoundary(slots, id, minutes, o);
 }
+function tapped(cards, pos, reach = 22) {
+  const far = (c) => Math.abs((c.from + c.to) / 2 - pos);
+  const thin = cards.filter((c) => c.to - c.from < 2 * reach && far(c) <= reach).sort((a, b) => far(a) - far(b))[0];
+  return thin || cards.find((c) => pos >= c.from && pos <= c.to);
+}
+function onClick(el, e) {
+  const h = handleOf(e);
+  if (!h || "dial" in h.dataset || el._dragged) return;
+  const horiz = h.parentElement.dataset.orient === "horizontal";
+  const cards = [...h.parentElement.querySelectorAll("[data-piece]:not([data-zero])")].map((node) => {
+    const r = node.getBoundingClientRect();
+    return horiz ? { node, from: r.left, to: r.right } : { node, from: r.top, to: r.bottom };
+  });
+  const card = tapped(cards, horiz ? e.clientX : e.clientY);
+  const b = card && card.node.querySelector("[data-open]");
+  if (b) b.click();
+}
 function onDown2(el, e) {
   const h = handleOf(e);
-  if (!h || h.hasAttribute("data-alias") || "dial" in h.dataset || e.button && e.button > 0 || el._drag || el._hold) return;
+  if (!h || h.hasAttribute("data-alias") || "dial" in h.dataset || e.button && e.button > 0 || el._drag) return;
+  if (el._hold) el._hold();
+  el._dragged = false;
   const hold = +el.cfg.touchHold;
+  const touch = e.pointerType === "touch";
   const vertical = h.parentElement && h.parentElement.dataset.orient === "vertical";
   const grip = e.target.closest && e.target.closest(".dr-handle-grip");
-  if (e.pointerType !== "touch" || !vertical || grip || !(hold > 0)) {
-    startDrag(el, e, h);
-    return;
-  }
+  const still = touch && vertical && !grip && hold > 0;
   const at = { pointerId: e.pointerId, clientX: e.clientX, clientY: e.clientY, preventDefault() {
   } };
+  if (!still) e.preventDefault();
+  try {
+    h.setPointerCapture(e.pointerId);
+  } catch (err) {
+  }
+  let timer = 0;
   const stop = () => {
     clearTimeout(timer);
     h.removeEventListener("pointermove", move);
@@ -2576,19 +2600,28 @@ function onDown2(el, e) {
     h.removeEventListener("pointercancel", stop);
     el._hold = null;
   };
-  const move = (ev) => {
-    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 10) stop();
-    else {
-      at.clientX = ev.clientX;
-      at.clientY = ev.clientY;
-    }
-  };
-  const timer = setTimeout(() => {
+  const start = () => {
     stop();
-    if (h.isConnected && !el._drag) {
-      startDrag(el, at, h);
-      if (el._drag) el._drag.held = true;
+    return h.isConnected && !el._drag ? startDrag(el, at, h) : null;
+  };
+  const move = (ev) => {
+    if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) <= (touch ? 10 : 3)) {
+      if (still) {
+        at.clientX = ev.clientX;
+        at.clientY = ev.clientY;
+      }
+      return;
     }
+    if (still) {
+      stop();
+      return;
+    }
+    const follow = start();
+    if (follow) follow(ev);
+  };
+  if (still) timer = setTimeout(() => {
+    start();
+    if (el._drag) el._drag.held = true;
   }, hold);
   el._hold = stop;
   h.addEventListener("pointermove", move);
@@ -2601,7 +2634,7 @@ function startDrag(el, e, h) {
   const ctx = trackCtx(el, h);
   const slots = sortSlots(el._slotsOf(ctx.day));
   const idx = slots.findIndex((s) => s.id === id);
-  if (idx < 0) return;
+  if (idx < 0) return null;
   e.preventDefault();
   const track = ctx.track;
   const frozen = !weekly && idx === 0 && el.cfg.origin !== "midnight";
@@ -2641,6 +2674,7 @@ function startDrag(el, e, h) {
   measure(st);
   st.grab = st.pos - edgePixel(st, st.durs, "main:" + id);
   el._drag = st;
+  el._dragged = true;
   el._liveBase = el._value;
   el._$.root.dataset.dragging = "";
   handle.dataset.dragging = "";
@@ -2667,6 +2701,7 @@ function startDrag(el, e, h) {
   handle.addEventListener("pointerup", up);
   handle.addEventListener("pointercancel", up);
   handle.addEventListener("lostpointercapture", lost);
+  return move;
 }
 var sizeOf = (st, r) => st.horiz ? r.width : r.height;
 var startOf = (st, r) => st.horiz ? r.left : r.top;

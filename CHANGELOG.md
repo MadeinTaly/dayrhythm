@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix: a slot thinner than the touch zone of its edges could not be opened. A tap that drags nothing now opens the nearest thin slot, or the slot under it.
+- Fix: a tap that trembles by a few pixels no longer moves the edge.
+
+## Unreleased
+
 - License changed from MIT to AGPL-3.0-only. Versions up to 0.9.0 stay under MIT.
 
 ## 0.9.0

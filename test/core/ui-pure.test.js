@@ -8,6 +8,7 @@ import { buildLayout, pieceAt, axisFraction, gradientStops } from '../../src/ui/
 import { coerceField, fmtField, interp, readableInk, modelPreview, modelSummary, inWindow, modelsFor, defaultValues } from '../../src/ui/model.js';
 import { adapterFrom } from '../../src/storage.js';
 import { offsetFor } from '../../src/ui/clock.js';
+import { tapped } from '../../src/ui/drag.js';
 
 const S = (id, time) => ({ id, time, model: 'm' });
 
@@ -206,4 +207,12 @@ test('shipped code avoids ?? and ?. (syntax errors before Chrome 80)', () => {
       assert.ok(!/\?\?|\?\.[A-Za-z_$[(]/.test(code), dir + f);
     }
   }
+});
+
+test('a tap on an edge goes to the thin slot next to it, else to the slot under it', () => {
+  const cards = [{ id: 'wide', from: 0, to: 200 }, { id: 'thin', from: 200, to: 214 }, { id: 'next', from: 214, to: 228 }, { id: 'last', from: 228, to: 600 }];
+  const at = (pos) => tapped(cards, pos)?.id;
+  assert.deepEqual([207, 195, 215, 221, 240].map(at), ['thin', 'thin', 'next', 'next', 'next']);
+  assert.deepEqual([180, 250, 599].map(at), ['wide', 'last', 'last']);
+  assert.equal(at(700), undefined);
 });
